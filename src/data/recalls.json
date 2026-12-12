@@ -1,12 +1,12 @@
 {
   "partialYear": {
     "year": 2026,
-    "throughDate": "2026-12-03",
+    "throughDate": "2026-12-10",
     "monthsElapsed": 12
   },
   "source": "https://www.saferproducts.gov/RestWebServices/Recall?format=json",
   "license": "US Government public domain",
-  "corpusTotal": 10111,
+  "corpusTotal": 10126,
   "windowContext": {
     "corpusFirstYear": 1973,
     "firstReliableYear": 2004,
@@ -19,7 +19,7 @@
   "firstYear": 2004,
   "coverageFirstYear": 2015,
   "ratioFirstYear": 2015,
-  "newestRecallDate": "2026-12-03",
+  "newestRecallDate": "2026-12-10",
   "series": [
     {
       "year": 2004,
@@ -817,41 +817,41 @@
       "year": 2026,
       "origin": {
         "coverage": 99.3,
-        "soleN": 253,
-        "restN": 286,
+        "soleN": 256,
+        "restN": 298,
         "soleChina": 94.9,
         "restChina": 67.8
       },
-      "recalls": 543,
+      "recalls": 558,
       "retailerFieldPopulated": 100,
       "retailers": {
-        "amazon": 59.9,
-        "walmart": 11.6,
-        "target": 5.3,
-        "homeDepot": 3.3,
+        "amazon": 59.7,
+        "walmart": 11.8,
+        "target": 5.6,
+        "homeDepot": 3.6,
         "ebay": 1.3
       },
-      "amazonOnly": 47,
-      "amazonOnlyCount": 255,
+      "amazonOnly": 46.2,
+      "amazonOnlyCount": 258,
       "soleAlsoDirect": 24,
       "soleAlsoStore": 10,
-      "soleClean": 225,
-      "soleCleanPct": 88.2,
-      "soleCleanShare": 41.4,
+      "soleClean": 228,
+      "soleCleanPct": 88.4,
+      "soleCleanShare": 40.9,
       "online": {
-        "strict": 77.5,
+        "strict": 77.4,
         "mid": 86.9,
         "loose": 86.9
       },
-      "medianDescriptionChars": 95,
-      "amazonAmongShort": 62.9,
-      "amazonOfOnline": 68.9,
-      "onlineCount": 472,
-      "shortCount": 431
+      "medianDescriptionChars": 96,
+      "amazonAmongShort": 62.5,
+      "amazonOfOnline": 68.7,
+      "onlineCount": 485,
+      "shortCount": 440
     }
   ],
   "coverage": {
-    "total": 3774,
+    "total": 3789,
     "retailers": 99.9,
     "injuries": 99.9,
     "remedyOptions": 99.8,
@@ -859,7 +859,7 @@
     "manufacturers": 34.6,
     "manufacturerCountries": 99.6,
     "hazards": 99.9,
-    "importers": 62.7
+    "importers": 62.5
   },
   "trend": {
     "manufacturer": [
@@ -889,7 +889,7 @@
       },
       {
         "year": 2010,
-        "pct": 39.5
+        "pct": 39.8
       },
       {
         "year": 2011,
@@ -905,7 +905,7 @@
       },
       {
         "year": 2014,
-        "pct": 50
+        "pct": 50.3
       },
       {
         "year": 2015,
@@ -949,11 +949,11 @@
       },
       {
         "year": 2025,
-        "pct": 27.4
+        "pct": 27.6
       },
       {
         "year": 2026,
-        "pct": 19.9
+        "pct": 20.3
       }
     ],
     "importer": [
@@ -1047,7 +1047,7 @@
       },
       {
         "year": 2026,
-        "pct": 51
+        "pct": 50.5
       }
     ]
   },
@@ -1126,7 +1126,7 @@
       },
       "everythingElse": {
         "n": 356,
-        "manufacturerKnown": 39
+        "manufacturerKnown": 39.3
       }
     },
     {
@@ -1170,7 +1170,7 @@
       },
       "everythingElse": {
         "n": 288,
-        "manufacturerKnown": 50
+        "manufacturerKnown": 50.3
       }
     },
     {
@@ -1287,7 +1287,7 @@
       "year": 2025,
       "amazonOnly": {
         "n": 134,
-        "manufacturerKnown": 28.4
+        "manufacturerKnown": 29.1
       },
       "everythingElse": {
         "n": 286,
@@ -1297,12 +1297,12 @@
     {
       "year": 2026,
       "amazonOnly": {
-        "n": 255,
-        "manufacturerKnown": 19.2
+        "n": 258,
+        "manufacturerKnown": 19
       },
       "everythingElse": {
-        "n": 288,
-        "manufacturerKnown": 20.5
+        "n": 300,
+        "manufacturerKnown": 21.3
       }
     }
   ],
@@ -1450,143 +1450,143 @@
   ],
   "recent": [
     {
-      "title": "Fantasia Trading Recalls AnkerWork Speakers Due to Risk of Serious Injury from Overheating and Fire Hazards",
-      "product": "AnkerWork S500 Portable Conference Speakers",
-      "units": 14000,
-      "unitsRaw": "About 14,000",
-      "date": "2026-12-03",
-      "image": "https://cpsc.gov/s3fs-public/Fantasia1.png?VersionId=_eXKNOZTWNyf9B26hf5ldf15Y2fTrfqy",
-      "imageCaption": "Recalled AnkerWork Portable Conference Speakers",
-      "url": "https://cpsc.gov/Recalls/2027/Fantasia-Trading-Recalls-AnkerWork-Speakers-Due-to-Risk-of-Serious-Injury-from-Overheating-and-Fire-Hazards",
-      "retailerText": "Sold At:\nOnline at Amazon.com, walmart.com, ebay.com, as well as through a limited number of smaller third-party distributors and retailers from December 2022 through August 2024 for about $220.",
-      "hazard": "The recalled speakers’ lithium-ion battery can overheat, posing risk of serious injury or death from fire hazard.",
-      "remedy": "Consumers should stop using the recalled AnkerWork S500 Portable Conference Speakers immediately and contact Fantasia Trading to receive a full cash refund of the original purchase price via PayPal.  Consumers may alternatively receive a gift card in the amount of $249.99, approximately $30 more than the original purchase price, that can be used for the purchase of any Anker, Soundcore or Eufy products. Consumers will need to submit a photo of their recalled speaker showing the model number, serial number and the word “Recalled” written on the speaker in permanent marker.  Consumers will be asked to dispose of the speaker in accordance with applicable laws and regulations before receiving a refund or gift card.   \n \nNote: Do not throw this recalled lithium-ion battery or device in the trash, the general recycling stream (e.g., street-level or curbside recycling bins), or used battery recycling boxes found at various retail and home improvement stores. Recalled lithium-ion batteries must be disposed of differently than other batteries, because they present a greater risk of fire. Your municipal household hazardous waste (HHW) collection center may accept this recalled lithium-ion battery or device for disposal. Before taking your battery or device to a HHW collection center, contact that office ahead of time and ask whether it accepts recalled lithium-ion batteries. If it does not, contact your municipality for further guidance.",
-      "remedyOption": "Refund"
-    },
-    {
-      "title": "Harppa Expands Recall of Convertible High Chairs Due to Risk of Serious Injury or Death from Fall and Entrapment Hazards; Violate Mandatory Standard for High Chairs",
-      "product": "Harppa 4-in-1 Convertible High Chairs",
-      "units": 13299,
-      "unitsRaw": "About 13,299 (Harppa previously recalled 4,300 5-in-1 convertible high chairs)",
-      "date": "2026-12-03",
-      "image": "https://cpsc.gov/s3fs-public/Harppa1.png?VersionId=rYB_qFwKzhT9O95nyifRhN.iH72vRxy7",
-      "imageCaption": "Recalled Harppa 4-in-1 Convertible High Chair",
-      "url": "https://cpsc.gov/Recalls/2027/Harppa-Expands-Recall-of-Convertible-High-Chairs-Due-to-Risk-of-Serious-Injury-or-Death-from-Fall-and-Entrapment-Hazards-Violate-Mandatory-Standard-for-High-Chairs",
-      "retailerText": "Sold Online At:\nAmazon.com from November 2023 through March 2025 for between $67 and $110.",
-      "hazard": "The high chairs pose a risk of serious injury or death to children because they violate the mandatory standard for high chairs. Specifically, the high chairs were sold without the required attached restraint system, posing a serious risk of falls to children. In addition, a child’s head can become trapped in the opening created between the seat and the tray, posing a deadly entrapment hazard",
-      "remedy": "Consumers should stop using the high chairs immediately and contact Harppa for a replacement high chair. Consumers should email recall@harppababy.com and provide the order number, order date, or photo of the tracking label located on the seatback. Upon verification of the recalled product, Harppa will plan for the replacement high chair to be delivered to the consumer. To destroy the recalled high chair, consumers should disassemble the high chair, cut the restraints and seat cover, and email photos of the disassembled and destroyed parts. Consumers must provide proof that the recalled product has been destroyed.",
+      "title": "Alliance Sports Group Recalls HALO Power Banks Due to Risk of Serious Injury or Death from Fire or Burn Hazards",
+      "product": "HALO Lipstick Power Banks",
+      "units": 101270,
+      "unitsRaw": "About 101,270",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/Alliance1.png?VersionId=oZ7KnjRM0kDukmZLMrDB5kHvFH29nJUX",
+      "imageCaption": "Recalled HALO Lipstick Power Bank (Product Retail Packaging, Product Plastic Tray, Lanyard USB-C to USB-C Charging Cable, User Manual, HALO Rapid Pack AC Lipstick Power Bank)",
+      "url": "https://cpsc.gov/Recalls/2027/Alliance-Sports-Group-Recalls-HALO-Power-Banks-Due-to-Risk-of-Serious-Injury-or-Death-from-Fire-or-Burn-Hazards",
+      "retailerText": "Sold Online At:\nHalo.acgbrands.com, Amazon.com and QVC.com from October 2023 through May 2026 for between $30 and $50.",
+      "hazard": "The power banks’ lithium-ion battery can overheat and ignite, posing a risk of serious injury or death from fire or burn hazards.",
+      "remedy": "Consumers should stop using the power banks immediately and contact Alliance Sports Group for a free replacement power bank, including shipping. Consumers will be asked to write, in permanent marker, “Recalled” on the power bank and go to Halo.acgbrands.com/en_US/contact.html#recall to submit a photo of the marked power bank. Consumers should then dispose of the recalled product in accordance with applicable laws and regulations.  \n \nNote: Do not throw this recalled lithium-ion battery or device in the trash, the general recycling stream (e.g., street-level or curbside recycling bins), or used battery recycling boxes found at various retail and home improvement stores. Recalled lithium-ion batteries must be disposed of differently than other batteries, because they present a greater risk of fire. Your municipal household hazardous waste (HHW) collection center may accept this recalled lithium-ion battery or device for disposal. Before taking your battery or device to a HHW collection center, contact that office ahead of time and ask whether it accepts recalled lithium-ion batteries. If it does not, contact your municipality for further guidance.",
       "remedyOption": "Replace"
     },
     {
-      "title": "Hunt Arsenal Recalls Climbing Stick Aiders Due to Risk of Serious Injury or Death from Fall Hazard",
-      "product": "MAXX STEP Double and Triple Climbing Stick Aiders",
-      "units": 8280,
-      "unitsRaw": "About 8,280",
-      "date": "2026-12-03",
-      "image": "https://cpsc.gov/s3fs-public/Hunt1.png?VersionId=ifizmA7yT2J9dogO0pT.1U.FSYDgeonN",
-      "imageCaption": "Recalled MAXX STEP Double Climbing Stick Aider",
-      "url": "https://cpsc.gov/Recalls/2027/Hunt-Arsenal-Recalls-Climbing-Stick-Aiders-Due-to-Risk-of-Serious-Injury-or-Death-from-Fall-Hazard",
-      "retailerText": "Sold At:\nScheels, Bass Pro Shops and sporting goods stores nationwide and online at huntarsenal.com and MidwayUSA.com, June 2026 through October 2026 for between $59 and $69.",
-      "hazard": "The recalled climbing stick aiders’ support rope can pull apart or break while in use, posing a risk of serious injury or death from a fall hazard.",
-      "remedy": "Consumers should stop using the recalled double and triple climbing stick aiders immediately and register at https://www.huntarsenal.com/pages/recall for a free repair kit. The kit consists of a pre-assembled 3.5 mm rope, written instructions and a video to demonstrate the installation, free of charge. Consumers will be asked to upload a photograph of their aider and of the cut recalled ropes on the firm’s website. After installing the replacement ropes, consumers should throw the recalled ropes away in their household trash.",
+      "title": "Bestway Recalls Certain Bestway and Coleman Above-Ground Pools with Compression Straps Due to Drowning Hazard",
+      "product": "48-Inch and Taller Bestway and Coleman-licensed Above-Ground Pools with Compression Straps",
+      "units": 651000,
+      "unitsRaw": "About 651,000 (In addition, about 20,406 were sold in Canada)",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/Bestway1.png?VersionId=PbuUJB05.4KGiDlQ0Eok_0Ud3KXxzyG.",
+      "imageCaption": "Recalled Bestway Steel Pro MAX above-ground pool containing a compression strap that wraps around the inside and behind the vertical poles",
+      "url": "https://cpsc.gov/Recalls/2027/Bestway-Recalls-Certain-Bestway-and-Coleman-Above-Ground-Pools-with-Compression-Straps-Due-to-Drowning-Hazard",
+      "retailerText": "Sold At:\nStores nationwide, including Big 5, BJ’s, Costco, Menards, Sam’s Club, Lowe’s, The Home Depot, Tractor Supply, and Wal-Mart, and online at Amazon.com, and bestwayusa.com from June 2024 through December 2026 for between $300 and $1,700, depending on the size and model of the pool and the additional accessories purchased.",
+      "hazard": "The compression strap that runs on the inside of the vertical support legs may create a foothold in some circumstances, including if set up on inclined or uneven ground or at inadequate water levels, and may allow a child access to the pool, posing a drowning hazard.",
+      "remedy": "Consumers should contact Bestway immediately to request a repair kit. In the interim consumers should ensure that children cannot access the pool unattended or, alternatively, drain the pool until the repair can be installed.  \n\n\nThe free repair kit consists of a rope that attaches to each of the vertical support poles at the ground level and wraps around the pool. The rope will maintain the structural integrity of the pool (a function previously served by the compression strap). Consumers should first secure the repair and then cut and remove the compression strap from the pool.  \n\nConsumers can mitigate drowning hazards by confirming that their pools are installed in accordance with product instructions and warnings. Instructions on how to properly install a pool are provided in the product manuals, as well as at https://bestwayusa.com/product-manuals. Consumers should also be aware that a young child can gain access to an above-ground pool even if the ladder is removed.  \n\n\nCPSC warns that parents and caregivers need to understand that children should not be left unsupervised around any above-ground pool and that barriers and supervision are essential to pool safety.",
       "remedyOption": "Repair"
     },
     {
-      "title": "LeMieux Recalls Children’s Horseback Riding Stirrups Due to Risk of Serious Injury from Fall Hazard",
-      "product": "LeMieux Junior Vector Balance Stirrups",
-      "units": 752,
-      "unitsRaw": "752",
-      "date": "2026-12-03",
-      "image": "https://cpsc.gov/s3fs-public/LeMieux1.jpg?VersionId=ELobkAyEqY683qUASMEyMsUv8f39UTAJ",
-      "imageCaption": "Recalled LeMieux Junior Vector Balance Stirrup in Aluminum (gray)",
-      "url": "https://cpsc.gov/Recalls/2027/LeMieux-Recalls-Childrens-Horseback-Riding-Stirrups-Due-to-Risk-of-Serious-Injury-from-Fall-Hazard",
-      "retailerText": "Sold At:\nEquestrian retailers nationwide and at lemieux.com from February 2025 through November 2026 for about $240.",
-      "hazard": "The recalled junior stirrups can fail to release a rider’s foot during a fall. The upstand that supports the release arm, combined with the size of the foot opening, can stop the foot from coming free, even after the release arm opens, posing a risk of serious injury from fall hazard.",
-      "remedy": "Consumers should stop using the recalled stirrups immediately and contact LeMieux for a full refund or a LeMieux gift voucher at lemieux.com. Consumers will be asked to register at https://www.lemieux.com/us/product-recall to choose the refund method and receive a prepaid shipping label to return the recalled stirrups to LeMieux.",
+      "title": "BRIGHTZ Recalls StreamerBrightz Lighted Tassels Due to Risk of Serious Injury or Death from Battery Ingestion; Violate Mandatory Standard for Consumer Products with Coin Batteries",
+      "product": "StreamerBrightz Lighted Tassels, models I2731 and I2731-AM",
+      "units": 83615,
+      "unitsRaw": "About 83,615",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/BRIGHTZ1.png?VersionId=G82b0hdKjOCXiDrKE1MQL0FLweNX1_7X",
+      "imageCaption": "Recalled StreamerBrightz Lighted Tassels",
+      "url": "https://cpsc.gov/Recalls/2027/BRIGHTZ-Recalls-StreamerBrightz-Lighted-Tassels-Due-to-Risk-of-Serious-Injury-or-Death-from-Battery-Ingestion-Violate-Mandatory-Standard-for-Consumer-Products-with-Coin-Batteries",
+      "retailerText": "Sold At:\nAcademy Sports Outdoors, DICK’S Sporting Goods, Target and other stores nationwide and online at Amazon.com, Walmart.com, Target.com, Brightz.com and other various eCommerce sites from March 2024 through October 2026 for about $15.",
+      "hazard": "The lighted tassels violate the mandatory safety standard for consumer products with button cell and coin batteries because the coin batteries can be accessed easily by children, posing an ingestion hazard. Additionally, the packaging and product do not have the warnings required under Reese’s Law. When button cell or coin batteries are swallowed, the ingested batteries can cause serious injuries, internal chemical burns, and death.",
+      "remedy": "Consumers should stop using the recalled lighted tassels immediately and contact BRIGHTZ for a full refund. BRIGHTZ will provide a prepaid shipping label for returning the recalled product.   \n\nNote: Button cell batteries are hazardous. Batteries should be disposed of or recycled by following local hazardous waste procedures.",
       "remedyOption": "Refund"
     },
     {
-      "title": "Teton Outfitters Recalls 509 and 509 for Polaris Youth Tactical 2.0 Helmets Due to Risk of Serious Injury from Lead Exposure; Violate Federal Lead Content Ban",
-      "product": "509 Youth Tactical 2.0 Helmets and 509 for Polaris Youth Tactical 2.0 Helmets",
-      "units": 8680,
-      "unitsRaw": "About 8,680 (In addition, 1,800 units sold in Canada)",
-      "date": "2026-12-03",
-      "image": "https://cpsc.gov/s3fs-public/Teton1.png?VersionId=9hZWflUGKah0yV2V3OmnKGR0GKSuPlcS",
-      "imageCaption": "Recalled 509 Youth Tactical 2.0 Helmets",
-      "url": "https://cpsc.gov/Recalls/2027/Teton-Outfitters-Recalls-509-and-509-for-Polaris-Youth-Tactical-2-0-Helmets-Due-to-Risk-of-Serious-Injury-from-Lead-Exposure-Violate-Federal-Lead-Content-Ban",
-      "retailerText": "Sold Online At:\nRide509.com and Polaris.com and at 509 and Polaris dealers nationwide from January 2022 through August 2026 for between $110 and $130.",
-      "hazard": "The helmet’s eye port gasket contains levels of lead that exceed the federal lead content ban. Lead is toxic if ingested by young children and can cause adverse health issues.",
-      "remedy": "Consumers should stop using the “509” branded Youth Tactical 2.0 helmet immediately and contact 509 for instructions on how to determine if their helmet is included in the recall, and how to participate in the recall. Consumers will receive their choice of a refund (if purchased online) or a credit to be used on 509’s website.   \n\nConsumers should stop using the “509 for Polaris” branded Youth Tactical 2.0 helmet immediately and contact Polaris for instructions on how to determine if their helmet is included in the recall, and how to participate in the recall. Consumers will receive a credit to use at a Polaris dealership or on the Polaris website or a replacement helmet. \n\nAll recalled helmets should be discarded in the local household trash following the online destruction procedures. Consumers will be required to provide three photos of the destroyed helmet.",
+      "title": "Capital Brands Recalls About 31.5 Million Nutribullet 600 and 900 Series Blenders Due to Laceration and Burn Hazards",
+      "product": "Nutribullet 600 and 900 series personal blenders",
+      "units": 31,
+      "unitsRaw": "About 31.5 million (In addition, about 782,914 were sold in Canada)",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/Nutribullet1.png?VersionId=AEnK0ZEXDU7X2SHT2DST_uLArxrnFtEL",
+      "imageCaption": "Recalled Nutribullet 600 Series Blender",
+      "url": "https://cpsc.gov/Recalls/2027/Capital-Brands-Recalls-About-31-5-Million-Nutribullet-600-and-900-Series-Blenders-Due-to-Laceration-and-Burn-Hazards",
+      "retailerText": "Sold At:\nWal-Mart, The Home Depot, Target, Best Buy, Macy’s, QVC, Sams Club and BJ’s Wholesale Club stores nationwide and online at Amazon.com and Nutribullet.com from March 2012 through November 2026 for between $65 and $120.",
+      "hazard": "The recalled blenders can over-pressurize and forcibly separate, posing burn and laceration hazards when the rim of the cup is damaged.",
+      "remedy": "Consumers should inspect the blender’s cup for damage along the rim of the cup for any visible indentations or notches. If such damage is present, consumers will be instructed to photograph this damage, register on the recall website www.600-900w-blenderrecall.expertinquiry.com and upload the photograph to receive a free replacement cup. Consumers should not dispose of cups until the photograph has been approved. Consumers should stop using their Nutribullet blender immediately with any cups that show damage along the rim: damage to this area can allow pressurized gas or liquid to escape and cause the cup and blade assembly to forcibly separate.  \n\nConsumers will also receive an updated instructions and warnings package that includes an updated instruction sheet and a warning sticker label that emphasize only blending in one-minute increments and never blending hot or carbonated ingredients.",
+      "remedyOption": "Replace"
+    },
+    {
+      "title": "Coleman Recalls Camping Stoves Due to Risk of Serious Injury or Death from Fire and Burn Hazards",
+      "product": "Coleman 424 Dual Fuel and 425 Single Fuel 2 Burner Camping Stoves",
+      "units": 2122,
+      "unitsRaw": "About 2,122 (In addition, about 3,704 were sold in Canada)",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/Coleman1.png?VersionId=XsfD33OP59iknpdt22SlhlbPdrlsHbEb",
+      "imageCaption": "Recalled Coleman Dual Fuel 2-Burner Camping Stove in metal case",
+      "url": "https://cpsc.gov/Recalls/2027/Coleman-Recalls-Camping-Stoves-Due-to-Risk-of-Serious-Injury-or-Death-from-Fire-and-Burn-Hazards",
+      "retailerText": "Sold At:\nRecreational Equipment Inc. (REI), True Value and Sportsman’s Warehouse and other recreational and sporting goods stores and on-line at coleman.com from January 2024 through October 2026 for about $190.",
+      "hazard": "The valve assembly within the fuel tank on the recalled stoves can fail to operate properly and enable excess fuel around the stove burners, posing a risk of serious injury or death from fire and burn hazards.",
+      "remedy": "Consumers should stop using the recalled Coleman 2 Burner Camping Stoves immediately and register at https://recall.coleman.com/ to participate in the recall. Consumers can either request a free repair kit with instructions to repair the stove themselves or receive a prepaid shipping label to ship the recalled stove tank and valve assembly to the firm for a free repair.",
+      "remedyOption": "Repair"
+    },
+    {
+      "title": "Magnicore Laboratories Recalls Magnecron Fidget Magnetic Jewelry Due to Risk of Serious Injury or Death from Magnet Ingestion; Violates Mandatory Standard for Magnets",
+      "product": "Magnecron MAGLEV Fidget Magnetic Bracelets and Necklaces",
+      "units": 200,
+      "unitsRaw": "About 200 (In addition, about three were sold in Canada)",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/Magnicore1.jpg?VersionId=yVoaz4kbeNgAmdebYDVccIvcvBGM2w_U",
+      "imageCaption": "Recalled Magnecron MAGLEV Fidget Bracelet - original",
+      "url": "https://cpsc.gov/Recalls/2027/Magnicore-Laboratories-Recalls-Magnecron-Fidget-Magnetic-Jewelry-Due-to-Risk-of-Serious-Injury-or-Death-from-Magnet-Ingestion-Violates-Mandatory-Standard-for-Magnets",
+      "retailerText": "Sold Online At:\nKickstarter.com from May 2025 through December 2025 for between $27 and $149.",
+      "hazard": "The recalled jewelry violates the mandatory standard for magnets because the high-powered magnets can break apart or loosen and detach, posing an ingestion hazard. When high-powered magnets are swallowed, the ingested magnets can attract each other, or other metal objects, and become lodged in the digestive system. This can result in perforations, twisting, and/or blockage of the intestines, blood poisoning and death.",
+      "remedy": "Consumers should stop using the jewelry immediately and contact Magnicore Laboratories for a full refund. Consumers will receive a pre-paid shipping label to return the recalled product.",
       "remedyOption": "Refund"
     },
     {
-      "title": "Yucenan Recalls Sonew Hair Dryers Due to Risk of Serious Injury or Death from Shock and Electrocution; Violate Federal Regulations for Hairdryers",
-      "product": "Yucenan Recalls Sonew Hair Dryers Due to Risk of Serious Injury or Death from Shock and Electrocution; Violate Federal Regulations for Hairdryers",
-      "units": 1000,
-      "unitsRaw": "About 1,000",
-      "date": "2026-12-03",
-      "image": "https://cpsc.gov/s3fs-public/Sonew1.png?VersionId=OIoPDobwhGCBiVriz_Eq6tAh28vv16Vt",
-      "imageCaption": "Recalled Sonew Hair Dryer and Styler",
-      "url": "https://cpsc.gov/Recalls/2027/Yucenan-Recalls-Sonew-Hair-Dryers-Due-To-Risk-of-Serious-Injury-or-Death-from-Shock-and-Electrocution-Violate-Federal-Regulations-for-Hairdryers",
-      "retailerText": "Sold Online At:\nAmazon.com from September 2026 to October 2026 for about $30.",
-      "hazard": "The recalled hair dryer brushes are in violation of federal regulations for hair dryers as they lack an integrated immersion protection device, which presents a substantial product hazard to consumers and the risk of death or serious injury from electrocution or shock if the hair dryers fall into water while plugged in.",
-      "remedy": "Consumers should unplug and stop using the recalled hair dryers immediately and contact Yucenan to receive a full refund. Consumers will be asked to cut the power cord and provide a photo of the destroyed product to SonewRecall@outlook.com.",
+      "title": "Make Believe Ideas Recalls ‘I Spy a Fly!’ Board Books Due to Choking Hazard",
+      "product": "“I Spy a Fly!” board books",
+      "units": 17200,
+      "unitsRaw": "About 17,200",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/MakeBel1.png?VersionId=KgTfs.UfWzdN6zPDaOjDh.41m79HO_gO",
+      "imageCaption": "Front Cover of the Recalled “I Spy a Fly!” Board Book",
+      "url": "https://cpsc.gov/Recalls/2027/Make-Believe-Ideas-Recalls-I-Spy-a-Fly-Board-Books-Due-to-Choking-Hazard",
+      "retailerText": "Sold At:\nScholastic, I55 Fundraising, Marshalls, TJ Maxx, Literati, independent bookstores nationwide, and online at https://www.makebelieveideas.com and Amazon from October 2024 through July 2026 for about $9.",
+      "hazard": "The fly’s wings on the last page of the recalled books can detach when pulled, posing a choking hazard to small children.",
+      "remedy": "Consumers should stop using the recalled books immediately and contact Make Believe Ideas to receive a full refund. Consumers should pull the wings off the book’s last page, cut each wing into four pieces, take a photo of the 16 pieces, on or adjacent to the last page of the book before disposing of the pieces in a bin that is inaccessible to children, and submit those photos as confirmation of destruction before a full refund will be issued. Removing the wings from the book permanently eliminates the potential hazard from the book.",
       "remedyOption": "Refund"
     },
     {
-      "title": "HOMEAL US Recalls Portable Bed Rails Due to Risk of Serious Injury or Death from Entrapment and Asphyxiation; Violate Mandatory Standard for Adult Portable Bed Rails",
-      "product": "HOMEAL Adult Portable Bed Rails",
-      "units": 3897,
-      "unitsRaw": "About 3,897",
-      "date": "2026-11-25",
-      "image": "https://cpsc.gov/s3fs-public/HOMEAL1.png?VersionId=NuqedE6mee_d1wQ70eZZbIUgnnnnBSYD",
-      "imageCaption": "Recalled HOMEAL Adult Portable Bed Rail",
-      "url": "https://cpsc.gov/Recalls/2027/HOMEAL-US-Recalls-Portable-Bed-Rails-Due-to-Risk-of-Serious-Injury-or-Death-from-Entrapment-and-Asphyxiation-Violate-Mandatory-Standard-for-Adult-Portable-Bed-Rails",
-      "retailerText": "Sold Online At:\nAmazon.com from December 2025 through October 2026 for about $48.",
-      "hazard": "The recalled bed rails violate the mandatory standard for adult portable bed rails because when the bed rails are attached to a bed, users can become entrapped within the bed rail or between the bed rail and the side of the mattress, posing a serious entrapment hazard and risk of death by asphyxiation.",
-      "remedy": "Consumers should stop using the bed rails immediately and contact HOMEAL US for a full refund. Consumers will be asked to cut the black storage bag and straps and to cut the foam padding on the bed rails, write “RECALLED” on the upper and lower bed rails, and send a photo of the marked rails to Homealrecall@outlook.com. Consumers should then dispose of the recalled product.",
+      "title": "Min Deal Recalls FIODAY Bicycle Helmet and Pads Sets Due to Risk of Serious Injury or Death from Head Injury; Violate Mandatory Standard for Bicycle Helmets",
+      "product": "Min Deal Recalls FIODAY Bicycle Helmet and Pads Sets Due to Risk of Serious Injury or Death from Head Injury; Violate Mandatory Standard for Bicycle Helmets",
+      "units": 268,
+      "unitsRaw": "About 268",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/Min1.png?VersionId=SrDH4HBXb9a4j_z6SrVJTdWDlYid60WQ",
+      "imageCaption": "Recalled FIODAY children’s bicycle helmet - white with pink flowers",
+      "url": "https://cpsc.gov/Recalls/2027/Min-Deal-Recalls-FIODAY-Bicycle-Helmet-and-Pads-Sets-Due-to-Risk-of-Serious-Injury-or-Death-from-Head-Injury-Violate-Mandatory-Standard-for-Bicycle-Helmets",
+      "retailerText": "Sold Online At:\nAmazon.com in August 2026 for between $25 and $30.",
+      "hazard": "The bicycle helmets in the recalled sets violate the mandatory safety standard for bicycle helmets because the helmets do not comply with impact attenuation, positional stability, labeling and certification requirements. The helmets can fail to protect the user in the event of a crash, posing a serious risk of injury or death due to head injury.",
+      "remedy": "Consumers should stop using the helmets immediately and contact Min Deal for a full refund. Consumers will be asked to destroy the helmet by cutting the straps and send a photo of the destroyed helmet to FIODAYrecall@outlook.com. Consumers should then dispose of the recalled product. Consumers can continue using the knee and elbow pads.",
       "remedyOption": "Refund"
     },
     {
-      "title": "Justforjoyful Recalls Farm Animals Refrigerator Magnets Due to Risk of Serious Injury from Lead and Phthalate Exposure; Violate Federal Lead Content and Phthalates Bans",
-      "product": "Justforjoyful Farm Animals Refrigerator Magnets",
-      "units": 1300,
-      "unitsRaw": "About 1,300",
-      "date": "2026-11-25",
-      "image": "https://cpsc.gov/s3fs-public/Justforjoyful1.jpg?VersionId=BvRrSNB8VSRu0XyXwK1ousTsp.oAlgjy",
-      "imageCaption": "Recalled Justforjoyful Refrigerator Magnets-Full assortment of farm‑animal themed magnet designs",
-      "url": "https://cpsc.gov/Recalls/2027/Justforjoyful-Recalls-Farm-Animals-Refrigerator-Magnets-Due-to-Risk-of-Serious-Injury-from-Lead-and-Phthalate-Exposure-Violate-Federal-Lead-Content-and-Phthalates-Bans",
-      "retailerText": "Sold Online At:\nAmazon.com from September 2024 through July 2025 for about $17.",
-      "hazard": "The refrigerator magnets contain levels of lead that exceed the federal lead content ban and levels of phthalates that exceed the federal phthalates ban. Lead and phthalates are toxic if ingested by young children and can cause adverse health issues.",
-      "remedy": "Consumers should stop using the recalled Refrigerator Magnets immediately and contact Justforjoyful for refund. Consumers will be asked to send photos of the refrigerator magnets in a sealed bag marked “RECALLED” to JustforJoyful@outlook.com and then dispose of the magnets in accordance with their local waste disposal requirements.",
+      "title": "Oitnlaughter Recalls Video Game LED Finger Lights Toys Due to Risk of Serious Injury or Death from Battery Ingestion; Violate Mandatory Standard for Toys",
+      "product": "Oitnlaughter Video Game LED Finger Lights",
+      "units": 947,
+      "unitsRaw": "About 947",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/Oitnlaughter1.jpg?VersionId=jONMb3Eb1itQJoK64pZZEuzaxxcYn8vv",
+      "imageCaption": "Recalled Oitnlaughter Video Game LED Finger Lights",
+      "url": "https://cpsc.gov/Recalls/2027/Oitnlaughter-Recalls-Video-Game-LED-Finger-Lights-Toys-Due-to-Risk-of-Serious-Injury-or-Death-from-Battery-Ingestion-Violate-Mandatory-Standard-for-Toys",
+      "retailerText": "Sold Online At:\nAmazon.com from July 2025 to November 2026 for about $14.",
+      "hazard": "The recalled finger light toys violate the mandatory safety standard for children’s toys because the toys contain button cell batteries that can be easily accessed by children. If button cell or coin batteries are swallowed, the ingested batteries can cause serious injuries, including internal chemical burns, and death.",
+      "remedy": "Consumers should stop using the recalled toys immediately, take them away from children and contact Oitnlaughter for a full refund. Consumers will be asked to send a photo of the finger lights in the trash to delightmi@outlook.com. Consumers should then dispose of the product.  \n\nNote: Button cell batteries can be hazardous. Batteries should be disposed of or recycled by following local hazardous waste procedures.",
       "remedyOption": "Refund"
     },
     {
-      "title": "YALE-Direct Recalls YATORP Youth All-Terrain Vehicles (ATVs) Due to Risk of Serious Injury or Death from Crash Hazard; Violate Mandatory Standard for ATVs",
-      "product": "YATORP MXMOTO and MXRACING Youth All-Terrain Vehicles (ATVs)",
-      "units": 162,
-      "unitsRaw": "About 162",
-      "date": "2026-11-25",
-      "image": "https://cpsc.gov/s3fs-public/YALE-Direct1.png?VersionId=DsA0x.KKPaMiyWmjl.xJqrlH_Y3enCo1",
-      "imageCaption": "Recalled YATORP MXMOTO Youth ATV sold with safety gear, Model MX49-A2 (red)",
-      "url": "https://cpsc.gov/Recalls/2027/YALE-Direct-Recalls-YATORP-Youth-All-Terrain-Vehicles-ATVs-Due-to-Risk-of-Serious-Injury-or-Death-from-Crash-Hazard-Violate-Mandatory-Standard-for-ATVs",
-      "retailerText": "Sold Online At:\nAmazon.com from March 2026 through July 2026 for about $611.",
-      "hazard": "The recalled youth ATVs violate the federal mandatory ATV safety standard posing a risk of serious injury or death. The youth ATVs fail to meet mechanical suspension and maximum speed requirements for ATVs intended for children ages six and older, posing a high-speed crash hazard. Additionally, the youth ATVs are missing safety reflectors, reducing visibility of the youth ATVs to other vehicles, posing a deadly crash hazard.  \n\nThe youth ATVs lack a mandated CPSC-approved ATV action plan, which is required for any manufacturer or distributor to manufacture, import, sell, or distribute any newly assembled or unassembled ATV in the United States. ATV action plans are required to promote ATV safety, including free rider training, dissemination of safety information, age recommendations and other safety measures.",
-      "remedy": "Consumers should stop using the recalled youth ATVs immediately and contact YALE-Direct for a full refund. Consumers will be asked to go to https://wqqkqa-dk.myshopify.com/pages/cpsc-recall or contact yaletech2021@outlook.com to register for the recall and receive instructions on how to return the recalled ATVs, which includes free ATV pick up from consumers’ homes and transportation to a designated destruction facility.",
-      "remedyOption": "Refund"
-    },
-    {
-      "title": "YiHe-US Recalls Easymake Bed Rails Due to Risk of Serious Injury or Death from Entrapment and Asphyxiation; Violate Mandatory Standard for Adult Portable Bed Rails",
-      "product": "Easymake Adult Portable Bed Rails",
-      "units": 4499,
-      "unitsRaw": "About 4,499",
-      "date": "2026-11-25",
-      "image": "https://cpsc.gov/s3fs-public/YiHe-US1.png?VersionId=7vMmbnrx3UaZxSkCRksOyGvhKV0QZbYc",
-      "imageCaption": "Recalled Easymake Bed Rail",
-      "url": "https://cpsc.gov/Recalls/2027/YiHe-US-Recalls-Easymake-Bed-Rails-Due-to-Risk-of-Serious-Injury-or-Death-from-Entrapment-and-Asphyxiation-Violate-Mandatory-Standard-for-Adult-Portable-Bed-Rails",
-      "retailerText": "Sold Online At:\nAmazon.com from March 2026 through July 2026 for about $60.",
-      "hazard": "The recalled bed rails violate the mandatory standard for adult portable bed rails because users can become entrapped within the bed rail or between the bed rail and the side of the mattress, posing a serious entrapment hazard and risk of death by asphyxiation. In addition, the bed rails do not bear the required hazard warning labels.",
-      "remedy": "Consumers should stop using the recalled adult portable bed rails immediately and contact YiHe-US for a full refund. Consumers will be asked to cut the black safety strap in half, write “RECALLED” on the upper portion of the bed rail with a permanent marker and email a photo of the marked bed rail to FWproductrecall@163.com. Consumers should then dispose of the destroyed product.",
+      "title": "OLLIEGE Recalls Halloween LED Finger Lights Toys Due to Risk of Serious Injury or Death from Battery Ingestion; Violate Mandatory Standard for Toys",
+      "product": "Olliege Halloween LED Finger Lights",
+      "units": 170,
+      "unitsRaw": "About 170",
+      "date": "2026-12-10",
+      "image": "https://cpsc.gov/s3fs-public/OLLIEGE1.jpg?VersionId=pT6qBvpJbeQNF3Ve47chr_IyTotA7Usf",
+      "imageCaption": "Recalled Olliege Halloween LED Finger Lights",
+      "url": "https://cpsc.gov/Recalls/2027/OLLIEGE-Recalls-Halloween-LED-Finger-Lights-Toys-Due-to-Risk-of-Serious-Injury-or-Death-from-Battery-Ingestion-Violate-Mandatory-Standard-for-Toys",
+      "retailerText": "Sold Online At:\nAmazon.com in September 2026 for about $20",
+      "hazard": "The recalled finger light toys violate the mandatory safety standard for children’s toys because the toys contain button cell batteries that can be easily accessed by children. If button cell or coin batteries are swallowed, the ingested batteries can cause serious injuries, including internal chemical burns, and death.",
+      "remedy": "Consumers should stop using the recalled toys immediately, take them away from children and contact Olliege for a full refund. Consumers will be asked to send a photo of the finger lights in the trash to lnbeywrecall@outlook.com. Consumers should then dispose of the product.   \n\nNote: Button cell batteries can be hazardous. Batteries should be disposed of or recycled by following local hazardous waste procedures.",
       "remedyOption": "Refund"
     }
   ],

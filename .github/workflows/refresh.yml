@@ -36,6 +36,16 @@ on:
 permissions:
   contents: write
 
+# One refresh at a time. A manual run that overlaps a scheduled one, or two
+# scheduled runs in the Fri/Sat/Sun window, would otherwise race on the push:
+# the second to finish finds main has moved and its push is rejected, a red
+# failure for a run that did nothing wrong. Queuing them removes the race at the
+# source. cancel-in-progress is false so a run already fetching and building is
+# never killed partway; the next one waits and then finds nothing to do.
+concurrency:
+  group: refresh-cpsc-data
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -49,8 +59,23 @@ jobs:
 
       # The OG card is rasterised from SVG at build time. Not preinstalled on
       # the runner, and the data step calls it.
+      #
+      # Retried, because this reaches out to the Ubuntu apt mirrors and those
+      # occasionally flake on a hosted runner. A transient mirror hiccup is the
+      # same shape as the CPSC and push blips: a failure a person has to read and
+      # dismiss for a run that was fine. A few attempts heal it; a real outage
+      # still exits non-zero and pages.
       - name: Install SVG rasteriser
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+        run: |
+          for attempt in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin && exit 0
+            if [ "${attempt}" = "3" ]; then
+              echo "apt failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            echo "apt attempt ${attempt} failed; retrying"
+            sleep $((attempt * 5))
+          done
 
       - run: npm ci
 
@@ -126,5 +151,31 @@ jobs:
             NEWEST=$(node -p "require('./src/data/recalls.json').newestRecallDate")
             TOTAL=$(node -p "require('./src/data/recalls.json').corpusTotal")
             git commit -m "Data refresh: ${TOTAL} recalls, newest ${NEWEST}"
-            git push
+            # Push with a few attempts. A transient GitHub git-backend 500 (seen
+            # 2026-11-02, where everything built correctly and only the push was
+            # rejected) and a commit that landed on main from another run while
+            # this one was building both show up as a rejected push. Rebasing
+            # onto whatever is now on main and retrying clears both: the 500 case
+            # re-pushes the same commit unchanged, the race case replays this
+            # commit on top of the other one. The rebase --abort first returns a
+            # previous failed attempt's half-finished rebase to a clean branch so
+            # each retry starts from a known state rather than a detached HEAD; on
+            # the first attempt there is no rebase in progress and it is a no-op.
+            # A persistent 500, or a genuine content conflict that keeps the push
+            # rejected, still exits non-zero after the last attempt and pages,
+            # which is the correct outcome for something a human must look at.
+            for attempt in 1 2 3 4; do
+              if git push; then
+                echo "pushed on attempt ${attempt}"
+                exit 0
+              fi
+              if [ "${attempt}" = "4" ]; then
+                echo "push still rejected after ${attempt} attempts" >&2
+                exit 1
+              fi
+              echo "push attempt ${attempt} rejected; rebasing onto origin/main and retrying"
+              git rebase --abort 2>/dev/null || true
+              git pull --rebase origin main || true
+              sleep $((attempt * 10))
+            done
           fi

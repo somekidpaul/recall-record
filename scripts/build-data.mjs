@@ -27,6 +27,7 @@
 import { writeFile, readFile, mkdir, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { withRetry, fetchCorpus } from './with-retry.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const RAW = join(ROOT, 'data', 'cpsc-recalls.json')
@@ -282,27 +283,25 @@ async function loadRaw() {
 
   console.log(`  fetching ${API}`)
   const t0 = Date.now()
-  const res = await fetch(API)
-  if (!res.ok) throw new Error(`CPSC API returned HTTP ${res.status}`)
-  const json = await res.json()
   /*
-   * The body has to actually be the recall array, and saying so beats crashing.
-   *
-   * During the CPSC outage of 2026-08-28/29 the API failed both ways on
-   * consecutive days: first a 404 (caught cleanly above), then a 200 whose body
-   * was not the array, which sailed past this point and died later as
-   * "TypeError: Cannot read properties of undefined (reading 'filter')". Same
-   * correct fail-closed outcome, useless error report. A guard that names the
-   * problem turns the next outage's log into a diagnosis instead of a puzzle.
+   * Retry the fetch, because the body has to actually be the recall array and
+   * the API intermittently answers with something else. During the 2026-08-28/29
+   * outage it returned a 404 one day and a 200 wrapping an error object the next,
+   * and on 2026-12-18 it answered the scheduled run with a 200 and a one-element
+   * array. fetchCorpus throws on each of those (the same messages this raised
+   * before the logic moved into with-retry.mjs), and withRetry treats the throw
+   * as a transient blip: a few attempts with backoff, so a glitch that clears in
+   * seconds heals inside this run instead of mailing a red failure. A real,
+   * sustained outage still exhausts the attempts, rethrows the last error, and
+   * fails the build closed, which keeps the last good data live and lets the next
+   * scheduled run catch up. That outcome is unchanged; only the paging is.
    */
-  if (!Array.isArray(json) || json.length < 9000) {
-    throw new Error(
-      `CPSC API returned HTTP 200 but not the recall corpus: ` +
-        (Array.isArray(json)
-          ? `an array of only ${json.length}`
-          : `a ${typeof json}${json && json.Message ? ` (Message: ${JSON.stringify(json.Message).slice(0, 120)})` : ''}`),
-    )
-  }
+  const json = await withRetry(() => fetchCorpus(API), {
+    attempts: 4,
+    delaysMs: [15000, 30000, 60000],
+    onRetry: (err, n, total) =>
+      console.log(`  attempt ${n}/${total} did not return the corpus (${String(err?.message ?? err).slice(0, 90)}); backing off`),
+  })
   console.log(`  fetched ${json.length} recalls in ${((Date.now() - t0) / 1000).toFixed(1)}s`)
 
   await mkdir(dirname(RAW), { recursive: true })

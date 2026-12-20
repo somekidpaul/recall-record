@@ -93,6 +93,9 @@ export type Prepared = {
   row: Row
   name: string
   rest: string
+  /** Both again with the spaces out, for "powerbank" against "power bank". */
+  nameSquashed: string
+  restSquashed: string
   upc: string
   /** Position in the index, so results can reach the parallel image array
       without a linear scan per rendered row. */
@@ -100,13 +103,16 @@ export type Prepared = {
 }
 
 export function prepare(index: Index): Prepared[] {
-  return index.rows.map((row, i) => ({
-    row,
-    i,
-    name: ` ${norm(row.n)} `,
-    rest: ` ${norm(`${titleFromUrl(row.u)} ${row.h}`)} `,
-    upc: row.c ?? '',
-  }))
+  return index.rows.map((row, i) => {
+    const name = ` ${norm(row.n)} `
+    const rest = ` ${norm(`${titleFromUrl(row.u)} ${row.h}`)} `
+    return {
+      row, i, name, rest,
+      nameSquashed: name.replaceAll(' ', ''),
+      restSquashed: rest.replaceAll(' ', ''),
+      upc: row.c ?? '',
+    }
+  })
 }
 
 /**
@@ -115,21 +121,29 @@ export function prepare(index: Index): Prepared[] {
  *
  * Measured on the 10,144 notices before this existed: "powerbank" found 1 and
  * "power bank" 36. "strollers" found 104 and "stroller" 121. "e-bike" found 169,
- * nearly all of them ordinary bicycles, because the "e" was matched as a letter
- * and every notice has one.
+ * most of them ordinary bicycles, because the "e" was matched as a letter and
+ * every notice has one.
  *
- * So each word is looked for as typed, with its plural or singular, and split or
+ * So each word is looked for as typed, as its plural or singular, and split or
  * joined at one space. A one or two letter word has to be a whole word, unless
  * it is the last one, which may still be half typed.
  *
  * Needles are matched against text padded with spaces, so a leading space means
  * "at the start of a word".
  */
-export type Query = { words: string[][]; pairs: Array<{ at: number; needles: string[] }> }
+type Word = {
+  /** As typed, and the other ways it might be written. */
+  needles: string[]
+  /** The same word with its spaces out, the cheap test for whether to look for
+      it with one space put back somewhere. */
+  joined: string[]
+  splits: string[]
+}
+export type Query = { words: Word[]; pairs: Array<{ at: number; needles: string[] }> }
 
 /** The other ways one word might be written: "batteries" and "battery". */
 function otherForms(word: string): string[] {
-  if (word.length < 4) return []
+  if (word.length < 4 || NOT_PLURAL.has(word)) return []
   if (/[^aeiou]ies$/.test(word)) return [`${word.slice(0, -3)}y`]
   if (/(?:ss|sh|ch|x|z)es$/.test(word)) return [word.slice(0, -2)]
   if (/[^aeious]y$/.test(word)) return [`${word.slice(0, -1)}ies`]
@@ -144,9 +158,16 @@ function otherForms(word: string): string[] {
  */
 const SAME_THING: Record<string, string[]> = {
   ebike: ['electric bike', 'electric bicycle'],
-  fridge: ['refrigerator'],
+  escooter: ['electric scooter', 'kickscooter'],
   hoverboard: ['self balancing scooter'],
+  fridge: ['refrigerator'],
+  co: ['carbon monoxide'],
+  atv: ['all terrain vehicle'],
+  tv: ['television'],
 }
+
+/* Ends like a plural and is its own word. */
+const NOT_PLURAL = new Set(['glasses', 'lens'])
 
 /** "powerbank" as "power bank". The second half keeps three letters or more. */
 function splits(word: string): string[] {
@@ -162,13 +183,18 @@ export function compile(rawQuery: string): Query {
   const words = typed.map((word, i) => {
     const asTyped = word.length > 2 ? word : i === typed.length - 1 ? ` ${word}` : ` ${word} `
     const forms = [word, ...otherForms(word)]
-    return [
-      asTyped,
-      /* A short singular has to be a whole word, or "lens" finds Lenovo. */
-      ...forms.slice(1).map((f) => (f.length > 4 ? f : ` ${f} `)),
-      ...forms.flatMap(splits).map((f) => ` ${f}`),
-      ...forms.flatMap((f) => SAME_THING[f] ?? []).map((f) => ` ${f}`),
-    ]
+    const split = forms.filter((f) => f.length > 4)
+    return {
+      needles: [
+        asTyped,
+        /* The other form has to be a whole word. Found anywhere, "tables" matched
+           portable and "dresses" matched dresser. */
+        ...forms.slice(1).map((f) => ` ${f} `),
+        ...forms.flatMap((f) => SAME_THING[f] ?? []).map((f) => ` ${f}`),
+      ],
+      joined: split,
+      splits: split.flatMap(splits).map((f) => ` ${f}`),
+    }
   })
   const pairs = typed.slice(1).flatMap((word, at) => {
     const joined = typed[at] + word
@@ -179,14 +205,14 @@ export function compile(rawQuery: string): Query {
   return { words, pairs }
 }
 
-/** Which of the query's words this text answers, one true or false per word. */
-function answered(q: Query, text: string): boolean[] {
-  const found = q.words.map((needles) => needles.some((n) => text.includes(n)))
-  for (const { at, needles } of q.pairs) {
-    if (found[at] && found[at + 1]) continue
-    if (needles.some((n) => text.includes(n))) found[at] = found[at + 1] = true
-  }
-  return found
+const any = (needles: string[], text: string) => needles.some((n) => text.includes(n))
+
+/** Whether one word of the query is in this text. `squashed` is it without spaces. */
+function has(q: Query, i: number, text: string, squashed: string): boolean {
+  const word = q.words[i]
+  if (any(word.needles, text)) return true
+  if (any(word.joined, squashed) && any(word.splits, text)) return true
+  return q.pairs.some(({ at, needles }) => (at === i || at + 1 === i) && any(needles, text))
 }
 
 /** A digit run long enough to be a real barcode rather than a model number. */
@@ -218,16 +244,19 @@ export function search(prepared: Prepared[], rawQuery: string, limit = 40): Resu
   }
 
   for (const p of prepared) {
-    const inName = answered(compiled, p.name)
-    if (inName.every(Boolean)) {
-      hits.push({ row: p.row, strength: 'strong', i: p.i })
-      continue
+    let inName = true
+    let matched = true
+    /* Stops at the first word the notice does not have, which for most notices is
+       the first word. */
+    for (let i = 0; i < compiled.words.length; i++) {
+      if (has(compiled, i, p.name, p.nameSquashed)) continue
+      inName = false
+      if (has(compiled, i, p.rest, p.restSquashed)) continue
+      matched = false
+      break
     }
-    // Every term present, but spread across the notice rather than the name.
-    const inRest = answered(compiled, p.rest)
-    if (inName.every((yes, i) => yes || inRest[i])) {
-      hits.push({ row: p.row, strength: 'possible', i: p.i })
-    }
+    // Every word present, in the name, or spread across the name and the notice.
+    if (matched) hits.push({ row: p.row, strength: inName ? 'strong' : 'possible', i: p.i })
   }
 
   // Rows arrive newest first from the build, so a stable sort by tier alone
@@ -242,14 +271,15 @@ export function search(prepared: Prepared[], rawQuery: string, limit = 40): Resu
    * thing the record does contain", which is the more honest answer and the
    * more useful one.
    */
-  let related: Hit[] = []
+  const related: Hit[] = []
   if (!hits.length && compiled.words.length > 1) {
-    const long = query.split(' ').map((w) => w.length > 2)
+    const long = query.split(' ').slice(0, compiled.words.length).map((w) => w.length > 2)
     for (const p of prepared) {
-      const some = answered(compiled, `${p.name}${p.rest}`)
-      if (some.some((yes, i) => yes && long[i])) related.push({ row: p.row, strength: 'possible', i: p.i })
+      const some = long.some((ok, i) =>
+        ok && (has(compiled, i, p.name, p.nameSquashed) || has(compiled, i, p.rest, p.restSquashed)))
+      if (some) related.push({ row: p.row, strength: 'possible', i: p.i })
+      if (related.length === 12) break
     }
-    related = related.slice(0, 12)
   }
 
   /* `total` and `counts` are both taken from `hits` BEFORE the slice. The
@@ -272,7 +302,7 @@ function tally(hits: Hit[]): Record<Strength, number> {
  */
 export function segments(text: string, query: string): Array<{ s: string; hit: boolean }> {
   const { words, pairs } = compile(query)
-  const needles = [...pairs.flatMap((p) => p.needles), ...words.flat()]
+  const needles = [...pairs.flatMap((p) => p.needles), ...words.flatMap((w) => [...w.needles, ...w.splits])]
   if (!needles.length) return [{ s: text, hit: false }]
   const patterns = [...new Set(needles)]
     .sort((a, b) => b.length - a.length)

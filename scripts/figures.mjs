@@ -243,6 +243,23 @@ const retailerText = (r) =>
 
 
 const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10)
+/**
+ * CPSC's own addresses, spelled one way.
+ *
+ * Most notices link to https://www.cpsc.gov/. 129 dated 2026 have no www, two
+ * have a typo in the scheme, and one is the same address pasted twice in a row.
+ * The search index shortens these by their common start, so an odd one was
+ * stored whole, had the start added again, and "Read the notice" went nowhere.
+ */
+export const cleanUrl = (raw) => {
+  /* From the last scheme on. With its colon, because nine old addresses have
+     "httpwwwcpscgov..." in their own names. */
+  const url = (raw ?? '').trim()
+  return url
+    .slice([...url.matchAll(/https?:\//gi)].at(-1)?.index ?? 0)
+    .replace(/^https?:\/+(?:www\.)?cpsc\.gov\//i, 'https://www.cpsc.gov/')
+}
+
 /** The same day `months` earlier, held to the end of a shorter month. */
 export function monthsBefore(iso, months) {
   const [y, m, d] = iso.split('-').map(Number)
@@ -490,6 +507,14 @@ export function build(all) {
       ...sole(between(monthsBefore(newest, m), monthsBefore(newest, m - 3))),
     })),
   }
+  /* Where the headline lands if the next three months repeat the newest three:
+     the oldest piece drops out and the newest counts twice. */
+  const [, second, third, newestPiece] = pace.quarters
+  const ahead = [second, third, newestPiece, newestPiece]
+  pace.ifItHolds = pct(
+    ahead.reduce((n, q) => n + q.amazonOnlyCount, 0),
+    ahead.reduce((n, q) => n + q.recalls, 0),
+  )
 
   /* The finished year that moved most between March and December, which is the
      reason a part-finished year is not on the chart. Found rather than typed. */
@@ -536,30 +561,31 @@ export function build(all) {
    * First year the field is reliable, and reliable in every year after it, so a
    * single good year early on cannot be mistaken for the start of the record.
    *
-   * A YEAR GETS A VOTE ONCE IT HAS SETTLED, 90 days after it ends.
+   * DECIDED ON THE YEARS THROUGH 2025, and later ones do not reopen it.
    *
-   * CPSC fills the retailer field in after a notice goes up. On 2026-09-03 five
-   * new notices took 2026 from 99.0% to 97.8% inside an hour, the next day it
-   * was 96%, and by the 21st it was back to 100%. Because the test reads "this
-   * year AND every year after it", one soft year at the END disqualified every
-   * candidate before it and took the build down.
+   * CPSC fills the retailer field in after a notice goes up, so new recalls run
+   * soft for a while. On 2026-09-03 five of them took the year from 99.0% to
+   * 97.8% inside an hour. Because the test reads "this year AND every year after
+   * it", that one soft year at the END disqualified every candidate before it
+   * and took the build down. Seven blank notices a year would be enough.
    *
-   * Leaving out only the newest year was not enough: a December batch still
-   * being filled in on 7 January belongs to a year that has just finished.
-   * Waiting can only move the answer earlier, never later, so it cannot invent
-   * a reliable start. A real collapse is still caught, because assertSane fails
-   * any year or window under 95%.
+   * Where a 22 year old record became usable is not a question this week's
+   * notices can change. Newer years answer to the floor instead: assertSane stops
+   * the build if any year, or the last 12 months, falls under 95%. The figure
+   * /method prints is the lowest settled year, whatever that turns out to be. A
+   * year counts as settled 90 days after it ends.
    */
+  const startYears = allYears.filter((y) => y <= 2025)
   const settledBy = new Date(Date.parse(newest) - 90 * 864e5).toISOString().slice(0, 10)
   const settledYears = allYears.filter((y) => `${y}-12-31` <= settledBy)
-  const firstReliableYear = settledYears.find(
-    (y, i) => settledYears.slice(i).every((z) => (populated(perYear.get(z)) ?? 0) >= 99),
+  const firstReliableYear = startYears.find(
+    (y, i) => startYears.slice(i).every((z) => (populated(perYear.get(z)) ?? 0) >= 99),
   )
   if (firstReliableYear === undefined) {
     throw new Error(
       'No year has a 99% populated retailer field that holds for every later year, so the ' +
-        'chart has no honest starting point. Retailer field by settled year: ' +
-        settledYears.map((y) => `${y}=${populated(perYear.get(y))}%`).join(' '),
+        'chart has no honest starting point. Retailer field by year: ' +
+        startYears.map((y) => `${y}=${populated(perYear.get(y))}%`).join(' '),
     )
   }
   const preReliable = all.filter(
@@ -665,7 +691,7 @@ export function build(all) {
    *
    * CPSC sometimes posts the shell of a notice before the text is written. On
    * 2026-09-03 one arrived with a photograph and no product name and no remedy,
-   * so /check listed a nameless row. A row needs a photograph, a name, and
+   * so /check listed a nameless row. A row needs a photograph, a name, a link, and
    * something to tell the reader to do, either the instruction or its one-word
    * tag. Until then it is left out, and it comes back by itself on the first
    * rebuild after CPSC fills it in.
@@ -678,7 +704,7 @@ export function build(all) {
     const products = r.Products ?? []
     const image = (r.Images ?? [])[0]
     const remedy = remedyOf(r)
-    if (!image?.URL || !products[0]?.Name) return null
+    if (!image?.URL || !products[0]?.Name || !r.URL) return null
     if (!remedy.remedy && !remedy.remedyOption) return null
     const units = products.map((p) => parseUnits(p.NumberOfUnits)).filter((n) => n != null)
     const max = units.length ? Math.max(...units) : null
@@ -699,7 +725,7 @@ export function build(all) {
       // Browsers cope, most other clients do not, so encode it here.
       image: image.URL.replace(/ /g, '%20'),
       imageCaption: image.Caption ?? '',
-      url: r.URL ?? '',
+      url: cleanUrl(r.URL),
       retailerText: (r.Retailers ?? [])[0]?.Name ?? '',
       hazard: (r.Hazards ?? [])[0]?.Name ?? '',
       ...remedy,

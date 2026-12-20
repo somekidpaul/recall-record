@@ -28,6 +28,15 @@ const PAGE = 40
 const INDEX_URL = '/search-index.json'
 const IMAGES_URL = '/search-images.json'
 
+/**
+ * A stored address is a path under CPSC's host, except for a few that point
+ * somewhere else and ship whole. Putting the prefix on one of those makes an
+ * address with two in it. The photographs had this fixed and the links did not,
+ * so both go through here.
+ */
+const absolute = (prefix: string, path: string) =>
+  /^https?:\/\//i.test(path) ? path : prefix + path
+
 type Load = 'idle' | 'loading' | 'ready' | 'error'
 
 const TIER: Record<Strength, { label: string; note: string; color: string }> = {
@@ -148,15 +157,8 @@ export default function RecallSearch({
       date: hit.row.y,
       product: hit.row.n || titleFromUrl(hit.row.u),
       hazard: hit.row.h,
-      url: hit.row.u ? prefix + hit.row.u : undefined,
-      /* A stored value is normally a path under the CPSC host, but a handful
-         point somewhere else entirely and ship absolute. Concatenating those
-         onto the prefix produced a URL with two schemes in it, which 404s. */
-      image: images?.[hit.i]
-        ? /^https?:\/\//.test(images[hit.i])
-          ? images[hit.i]
-          : imgPrefix + images[hit.i]
-        : undefined,
+      url: hit.row.u ? absolute(prefix, hit.row.u) : undefined,
+      image: images?.[hit.i] ? absolute(imgPrefix, images[hit.i]) : undefined,
       /* The tag only. The full instruction is 3MB across the corpus, so a
          search result names the remedy and links out for the detail. */
       remedyOption: hit.row.o || undefined,

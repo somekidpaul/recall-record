@@ -28,7 +28,7 @@ import { writeFile, readFile, mkdir, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withRetry, fetchCorpus } from './with-retry.mjs'
-import { API, REMEDY_TAGS, assertSane, build } from './figures.mjs'
+import { API, REMEDY_TAGS, assertSane, build, cleanUrl } from './figures.mjs'
 import { oneIn } from './headline.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -150,7 +150,7 @@ const searchIndex = raw
   .filter((r) => /^\d{4}/.test(r.RecallDate ?? ''))
   .sort((a, b) => (b.RecallDate ?? '').localeCompare(a.RecallDate ?? ''))
   .map((r) => {
-    const url = r.URL ?? ''
+    const url = cleanUrl(r.URL)
     /*
      * NO TITLE FIELD, and it is not an omission.
      *
@@ -303,7 +303,8 @@ await writeFile(join(ROOT, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\n
   const alt =
     `A line chart showing the share of US consumer product recalls that name Amazon as ` +
     `the only store, rising from ${f.amazonOnly}% in ${f.year} to ${l.amazonOnly}% ` +
-    `over the last 12 months while Walmart, Target and Home Depot stay far lower.`
+    `over the last 12 months, with Walmart at ${l.retailers.walmart}%, Target at ` +
+    `${l.retailers.target}% and Home Depot at ${l.retailers.homeDepot}%.`
   const HTML = join(ROOT, 'index.html')
   let html = await readFile(HTML, 'utf8')
   const re = /(<meta property="og:image:alt" content=")[^"]*(")/

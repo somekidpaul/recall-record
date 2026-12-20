@@ -5,13 +5,17 @@ import BiggestRecalls from './BiggestRecalls'
 import OriginSplit from './OriginSplit'
 import { DataDownloads, ProvenanceNote } from './SiteFooter'
 import data from './data/recalls.json'
-import { first, now, pace, paceWords } from './series'
+import { first, isNow, now, pace, paceWords, points } from './series'
 
 /* Walmart is the only other store that has moved much, so it gets its own
    sentence. The peak is found rather than named. */
-const walmartPeak = data.series.reduce((a, b) =>
+const walmartPeak = points.reduce((a, b) =>
   b.retailers.walmart! > a.retailers.walmart! ? b : a,
 )
+
+/* The heading is a claim, so it needs Amazon to be at twice the next store. */
+const pulledAway =
+  now.amazonOnly! > 2 * Math.max(now.retailers.walmart!, now.retailers.target!, now.retailers.homeDepot!)
 
 export default function App() {
   return (
@@ -54,7 +58,7 @@ export default function App() {
 
       <section className="border-t border-[var(--color-rule)] py-20">
         <h2 className="m-0 max-w-[24ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
-          Amazon pulled away from everyone else.
+          {pulledAway ? 'Amazon pulled away from everyone else.' : 'How often each store gets named.'}
         </h2>
         <p className="mt-5 mb-12 measure text-[19px] leading-[1.6] text-[var(--color-ink-soft)]">
           {/* DERIVED, because this sentence has already been wrong once. It read
@@ -64,8 +68,10 @@ export default function App() {
               from the same figure the chart draws, so the two cannot drift
               apart again. */}
           Every US consumer product recall since {first.year}, grouped by which store each recall
-          says it was sold at. Amazon goes from nothing to {now.amazonOnly}%. Walmart got as high as{' '}
-          {walmartPeak.retailers.walmart}% in {walmartPeak.year} and is at {now.retailers.walmart}% now.
+          says it was sold at. Amazon goes from nothing to {now.amazonOnly}%. {' '}
+          {isNow(walmartPeak)
+            ? `Walmart is at ${now.retailers.walmart}%, the highest it has been.`
+            : `Walmart got as high as ${walmartPeak.retailers.walmart}% in ${walmartPeak.year} and is at ${now.retailers.walmart}% now.`}{' '}
           Target went from {first.retailers.target}% to {now.retailers.target}%, and Home Depot
           from {first.retailers.homeDepot}% to {now.retailers.homeDepot}%.
         </p>

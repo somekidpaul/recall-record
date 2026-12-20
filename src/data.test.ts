@@ -68,13 +68,18 @@ type RawRecall = {
   Products?: Array<{ Name?: string; NumberOfUnits?: string }>
   Images?: Array<{ URL?: string }>
   Remedies?: Array<{ Name?: string }>
-  RemedyOptions?: unknown[]
+  RemedyOptions?: Array<{ Option?: string }>
+  URL?: string
 }
 
 const raw: RawRecall[] = hasRaw ? JSON.parse(readFileSync(RAW_PATH, 'utf8')) : []
 const yearOf = (r: RawRecall) => (r.RecallDate ? Number(r.RecallDate.slice(0, 4)) : null)
 const retailerText = (r: RawRecall) =>
   (r.Retailers ?? []).map((x) => x?.Name ?? '').join(' ').trim()
+
+/** Written out here and not imported, so the build is checked against it. */
+const REMEDY_TAGS = new Set(['Refund', 'Repair', 'Replace', 'Dispose',
+  'New Instructions', 'Inspect', 'Label', 'No Remedy Available'])
 
 /**
  * Every row the page prints a share from: the finished years and the last 12
@@ -246,6 +251,7 @@ describe('nothing treats the newest calendar year as the present', () => {
     expect(paceWords(31, 44.4, 43)).toContain('come down')
     expect(paceWords(44, 46, 46.5)).toContain('levelled off')
     expect(paceWords(20, 25, 31)).toContain('still climbing')
+    expect(paceWords(21.6, 19.2, 21.2)).toContain('picked back up')
   })
 })
 
@@ -348,11 +354,9 @@ describe('the remedy, which is what a person actually needs', () => {
   it('remedy tags come from the known set, never raw feed junk', () => {
     /* RemedyOptions contains at least one full paragraph and one entry reading
        just "R". A badge must never render either. */
-    const allowed = new Set(['Refund', 'Repair', 'Replace', 'Dispose',
-      'New Instructions', 'Inspect', 'Label', 'No Remedy Available'])
     for (const r of [...data.biggest, ...data.recent]) {
       if (!r.remedyOption) continue
-      expect(allowed.has(r.remedyOption), `got ${JSON.stringify(r.remedyOption)}`).toBe(true)
+      expect(REMEDY_TAGS.has(r.remedyOption), `got ${JSON.stringify(r.remedyOption)}`).toBe(true)
       expect(r.remedyOption.length).toBeLessThan(24)
     }
   })
@@ -552,15 +556,16 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
   it('the retailer-coverage claim on /method still holds, year by year', () => {
     /* /method states this outright as the reason the chart starts where it
        does, so if CPSC's coverage moves, that sentence has to move with it.
-       The bar is 99 for settled years, which /method names, and the build's own
+       The bar is 99 for the years the 2004 start was chosen on, and the build's own
        95 for anything newer, because CPSC fills this field in after posting. */
     const { settledThrough, settledMinRetailerPct } = data.windowContext
     const measured = (rs: RawRecall[]) =>
       (rs.filter((r) => retailerText(r).length > 0).length / rs.length) * 100
 
     for (const { s, name, from } of rows) {
-      const settled = s !== now && s.year <= settledThrough
-      expect(measured(from()), `${name} retailer coverage`).toBeGreaterThanOrEqual(settled ? 99 : 95)
+      /* 2004 to 2025 is the stretch the start year was chosen on. */
+      const chosenOn = s !== now && s.year <= 2025
+      expect(measured(from()), `${name} retailer coverage`).toBeGreaterThanOrEqual(chosenOn ? 99 : 95)
     }
 
     /* And the number the page prints has to be the real minimum. */
@@ -575,8 +580,8 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
        about it. CPSC posts notices before they are finished, and one of those is
        not a row yet. */
     const newest = raw
-      .filter((r) => (r.Images ?? [])[0]?.URL && (r.Products ?? [])[0]?.Name)
-      .filter((r) => (r.Remedies ?? [])[0]?.Name?.trim() || (r.RemedyOptions ?? []).length)
+      .filter((r) => (r.Images ?? [])[0]?.URL && (r.Products ?? [])[0]?.Name && r.URL)
+      .filter((r) => (r.Remedies ?? [])[0]?.Name?.trim() || (r.RemedyOptions ?? []).some((o) => REMEDY_TAGS.has(o.Option ?? '')))
       .map((r) => (r.RecallDate ?? '').slice(0, 10))
       .sort()
       .reverse()

@@ -31,7 +31,7 @@ export function describeShare(share) {
   if (share >= 55) return { quantity: 'More than half', ratio: 'more than one in two' }
   if (share >= 50) return { quantity: 'Half', ratio: 'one in two' }
   if (share >= 45) return { quantity: 'Nearly half', ratio: 'nearly one in two' }
-  if (share >= 40) return { quantity: 'Over 40%', ratio: 'more than two in five' }
+  if (share > 40) return { quantity: 'Over 40%', ratio: 'more than two in five' }
   if (share >= 34) return { quantity: 'Over a third', ratio: 'more than one in three' }
   if (share >= 26) return { quantity: 'Over a quarter', ratio: 'more than one in four' }
   if (share < 1) return { quantity: 'Almost none', ratio: 'almost none' }

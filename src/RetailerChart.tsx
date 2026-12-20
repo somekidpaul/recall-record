@@ -358,6 +358,9 @@ export default function RetailerChart() {
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
           className="w-full h-auto overflow-visible"
+          /* Here and not on the rect. Chrome ignores it on a shape inside the svg
+             and takes the drag away after two points. */
+          style={{ touchAction: 'pan-y' }}
           role="application"
           tabIndex={0}
           onKeyDown={onKeyDown}
@@ -509,14 +512,16 @@ export default function RetailerChart() {
             />
           )}
 
-          {/* One surface over the whole plot. pan-y leaves vertical swipes to the
-              page, so a thumb resting here can still scroll past the chart. */}
+          {/* One surface over the whole plot. A vertical swipe belongs to the page,
+              which cancels the pointer, and that closes the readout so it is not
+              left covering the chart. */}
           <rect
             data-plot x={PAD.left - 10} y={PAD.top} width={PLOT_W + 20} height={PLOT_H}
-            fill="transparent" style={{ touchAction: 'pan-y' }}
+            fill="transparent"
             onPointerDown={(e) => setHover(pointAt(e.clientX))}
             onPointerMove={(e) => setHover(pointAt(e.clientX))}
             onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(null) }}
+            onPointerCancel={() => setHover(null)}
           />
         </svg>
 

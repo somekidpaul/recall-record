@@ -27,7 +27,8 @@ export default function Method() {
   const early = data.earlyYear
   const mfrFirst = data.trend.manufacturer[0].pct
   /* Positive means the Amazon-only recalls name the maker less often. */
-  const makerGap = (t: typeof data.manufacturerTest.last12) =>
+  type Known = { manufacturerKnown: number | null }
+  const makerGap = (t: { amazonOnly: Known; everythingElse: Known }) =>
     round1(t.everythingElse.manufacturerKnown! - t.amazonOnly.manufacturerKnown!)
   const gapNow = makerGap(data.manufacturerTest.last12)
   const gapBefore = makerGap(data.manufacturerTest.prior12)
@@ -138,21 +139,20 @@ export default function Method() {
           months, {longDate(now.from)} to {longDate(now.to)}. A year that is still running does
           not compare fairly with full ones, because a few months of recalls is a small pile and
           the percentage swings. {early.year} stood at {early.throughMarch}% at the end of March
-          and finished at {early.final}%. Every point here covers a full year of recalls. The last
-          stretch is dashed because that point moves each time the page rebuilds.
+          and finished at {early.final}%. Every point here covers a full year of recalls. Amazon&rsquo;s
+          last stretch is dashed because the newest point moves each time the page rebuilds.
         </Note>
 
         <Note title="Is it still climbing?">
           Year over year, the 12-month figure went from {pace.yearAgo.amazonOnly}% to{' '}
-          {now.amazonOnly}%. The pace inside that year is a different picture. Cut into four
+          {now.amazonOnly}%. The chart does not show the pace inside that year. Cut into four
           three-month pieces, oldest first, the last 12 months read{' '}
           <strong className="font-semibold text-[var(--color-ink)]">
             {pace.quarters.slice(0, -1).map((q) => `${q.amazonOnly}%`).join(', ')} and {newest}%
           </strong>
           .{' '}
-          {newest < now.amazonOnly!
-            ? 'The newest piece is below the 12-month figure, so if that holds, the headline number will drift down.'
-            : 'The newest piece is at or above the 12-month figure, so if that holds, the headline number will keep rising.'}{' '}
+          If the next three months look like the newest piece, the headline number would be{' '}
+          {pace.ifItHolds}%.{' '}
           Each piece is only {Math.min(...pace.quarters.map((q) => q.recalls))} to{' '}
           {Math.max(...pace.quarters.map((q) => q.recalls))} recalls, so read them as a direction
           and not as precise numbers.
@@ -161,7 +161,7 @@ export default function Method() {
         <Note title="The obvious objection: everyone shops online now">
           The clean way to answer this is to stop comparing Amazon to every store in the
           country and compare it only to the rest of the internet. Among recalls that were
-          sold online at all, the share that name Amazon climbs from{' '}
+          sold online at all, the share that name Amazon went from{' '}
           <strong className="font-semibold text-[var(--color-ink)]">
             {ratio.amazonOfOnline}% in {ratio.year} to {now.amazonOfOnline}% over the last 12
             months

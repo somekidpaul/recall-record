@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { build, monthsBefore } from './figures.mjs'
+import { build, cleanUrl, monthsBefore } from './figures.mjs'
 import { describeShare, oneIn } from './headline.mjs'
 
 type Recall = { RecallDate?: string; URL?: string; Retailers?: Array<{ Name?: string }> }
@@ -16,50 +16,67 @@ const PATH = join(process.cwd(), 'data', 'cpsc-recalls.json')
 const raw: Recall[] = existsSync(PATH) ? JSON.parse(readFileSync(PATH, 'utf8')) : []
 const day = (r: Recall) => (r.RecallDate ?? '').slice(0, 10)
 
+/**
+ * PINNED TO THE END OF 2025, so this reads the same on any day it runs.
+ *
+ * The first version took "next year" from the newest recall in the live feed.
+ * On the first refresh of 2027 that would have become 2028, the window would
+ * have held five recalls, and this test would have frozen the site every January
+ * while claiming to prevent it.
+ */
+const LAST = 2025
+const NEXT = LAST + 1
+
 describe.skipIf(!raw.length)('a new year does not empty the page', () => {
-  const next = Math.max(...raw.map((r) => Number(day(r).slice(0, 4)) || 0)) + 1
-  const today = build(raw)
+  const upToNewYear = raw.filter((r) => day(r) <= `${LAST}-12-31`)
   const january = (from: number) =>
     raw
       .filter((r) => day(r) >= `${from}-01-01` && day(r) <= `${from}-01-10`)
-      .map((r) => ({ ...r, RecallDate: r.RecallDate!.replace(String(from), String(next)) }))
+      .map((r) => ({ ...r, RecallDate: r.RecallDate!.replace(String(from), String(NEXT)) }))
+  const before = raw.length ? build(upToNewYear) : null
 
   /* 2022 and 2023 opened with no Amazon-only recall at all, 2025 with three of
      its first five. Those are the two ways it goes wrong. */
-  it.each([2022, 2023, 2025, 2026])('opening like January %i', (from) => {
+  it.each([2022, 2023, 2025])('opening like January %i', (from) => {
     const opening = january(from)
     expect(opening.length).toBeGreaterThan(0)
     expect(opening.length).toBeLessThan(40)
-
-    const d = build([...raw, ...opening])
+    const d = build([...upToNewYear, ...opening])
 
     /* The newest handful must not be able to swing the headline. */
     expect(d.now.recalls).toBeGreaterThan(200)
-    expect(Math.abs(d.now.amazonOnly - today.now.amazonOnly)).toBeLessThan(5)
+    expect(Math.abs(d.now.amazonOnly - before.now.amazonOnly)).toBeLessThan(5)
     expect(d.headline).toEqual(describeShare(d.now.amazonOnly))
     /* The year that just ended joins the finished ones. The new one waits. */
-    expect(d.series.at(-1).year).toBe(next - 1)
-    expect(d.now.year).toBe(next)
+    expect(d.series.at(-1).year).toBe(LAST)
+    expect(d.now.year).toBe(NEXT)
     expect(d.biggest.length).toBe(10)
     expect(d.windowContext.firstReliableYear).toBe(2004)
   })
 
-  it('late December notices still being filled in do not stop the build', () => {
-    /* CPSC left 4% of the year blank for two weeks in September 2026. */
+  it('notices CPSC has not finished filling in do not stop the build', () => {
+    /* It left 4% of 2026 blank for two weeks that September. Here the same share
+       is still blank when the year turns over. Pinned like the rest. */
+    const through2026 = raw.filter((r) => day(r) <= '2026-12-17')
     const blank = new Set(
-      raw.filter((r) => day(r).startsWith(String(next - 1))).sort((a, b) => day(b).localeCompare(day(a)))
-        .slice(0, 24),
+      through2026.filter((r) => day(r).startsWith('2026'))
+        .sort((a, b) => day(b).localeCompare(day(a))).slice(0, 23),
     )
-    const soft = raw.map((r) => (blank.has(r) ? { ...r, Retailers: [] } : r))
-    expect(() => build([...soft, ...january(2026)])).not.toThrow()
+    const soft = through2026.map((r) => (blank.has(r) ? { ...r, Retailers: [] } : r))
+    const opening = january(2023).map((r) => ({ ...r, RecallDate: r.RecallDate.replace('2026', '2027') }))
+    const d = build([...soft, ...opening])
+    expect(d.series.at(-1).year).toBe(2026)
+    expect(d.series.at(-1).retailerFieldPopulated).toBeLessThan(99)
+    expect(d.windowContext.firstReliableYear).toBe(2004)
+    expect(d.now.retailerFieldPopulated).toBeGreaterThanOrEqual(95)
   })
 })
 
 describe('the headline words', () => {
   it.each([
     [60.9, 'More than half'], [55, 'More than half'], [54.9, 'Half'], [50, 'Half'],
-    [49.9, 'Nearly half'], [45, 'Nearly half'], [44.9, 'Over 40%'], [40, 'Over 40%'],
-    [39.9, 'Over a third'], [34, 'Over a third'], [30, 'Over a quarter'], [20, 'About 20%'],
+    [49.9, 'Nearly half'], [45, 'Nearly half'], [44.9, 'Over 40%'], [40.1, 'Over 40%'],
+    [40, 'Over a third'], [34, 'Over a third'], [30, 'Over a quarter'], [20, 'About 20%'],
     [0, 'Almost none'],
   ])('%s%% reads "%s"', (share, words) => expect(describeShare(share).quantity).toBe(words))
 
@@ -76,4 +93,27 @@ describe('counting back months', () => {
     ['2026-12-17', 12, '2025-12-17'], ['2027-01-07', 6, '2026-07-07'],
     ['2026-03-31', 1, '2026-02-28'], ['2028-02-29', 12, '2027-02-28'], ['2026-01-15', 24, '2024-01-15'],
   ])('%s less %i months is %s', (from, months, to) => expect(monthsBefore(from, months)).toBe(to))
+})
+
+describe('notice links', () => {
+  const good = 'https://www.cpsc.gov/Recalls/2026/Acme-Recalls-Lamps'
+  it.each([
+    good, good.replace('www.', ''), good.replace('https', 'hhttps'), good.replace('//', '/'),
+    good.replace('https', 'http'), `2026/Acme${good}`,
+  ])('%s comes out right', (url) => expect(cleanUrl(url)).toBe(good))
+
+  it('leaves an address alone when it has http in its own name', () => {
+    const old = 'https://www.cpsc.gov/Recalls/1977/httpwwwcpscgovcpscpubprerelprhtml7777033html'
+    expect(cleanUrl(old)).toBe(old)
+  })
+
+  it('leaves a missing link empty', () => expect(cleanUrl(undefined)).toBe(''))
+
+  it.skipIf(!raw.length)('every search result links to one real address', () => {
+    const { rows } = JSON.parse(readFileSync(join(process.cwd(), 'public', 'search-index.json'), 'utf8'))
+    /* Nothing, a path under /Recalls/, or one whole address on CPSC's site. */
+    const ok = /^$|^(?!https?:)[^:]+$|^https:\/\/www\.cpsc\.gov\/[^:]+$/
+    const odd = rows.map((r: { u: string }) => r.u).filter((u: string) => !ok.test(u))
+    expect(odd).toEqual([])
+  })
 })

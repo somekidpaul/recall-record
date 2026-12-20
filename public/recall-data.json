@@ -83,7 +83,8 @@
         "amazonOnly": 43,
         "amazonOnlyCount": 55
       }
-    ]
+    ],
+    "ifItHolds": 43.7
   },
   "earlyYear": {
     "year": 2025,
@@ -1210,7 +1211,7 @@
       "date": "2026-08-27",
       "image": "https://www.cpsc.gov/s3fs-public/Picture13_9.png",
       "imageCaption": "Triple Bristle Grill Cleaning Brush",
-      "url": "https://cpsc.gov/Recalls/2026/Conair-Expands-Recall-of-Cuisinart-Grill-Brushes-Due-to-Ingestion-Hazard-Over-3-6-Million-Brushes-Now-Recalled",
+      "url": "https://www.cpsc.gov/Recalls/2026/Conair-Expands-Recall-of-Cuisinart-Grill-Brushes-Due-to-Ingestion-Hazard-Over-3-6-Million-Brushes-Now-Recalled",
       "retailerText": "Sold At:\nWalmart, Burlington, TJ Maxx and Ross and online including Amazon and Cuisinart.com from June 2009 through March 2026 for between $8 and $20.",
       "hazard": "Small metal wire bristles can detach from the brushes and stick to the grill or food, posing an ingestion hazard and risk of serious internal injuries that could require surgery.",
       "remedy": "Consumers should stop using the recalled grill brushes immediately and contact Conair for a full refund or a credit for use at Cuisinart.com for a full refund plus 20% of the cash refund amount. Consumers will be asked to discard the recalled grill brushes.",

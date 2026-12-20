@@ -6,8 +6,8 @@ A weekly visual record of US consumer product recalls, built from CPSC public-do
 
 ## The finding
 
-Nearly half of every US consumer product recall over the last 12 months names
-Amazon and no other major retailer. In 2015 it was about one in nineteen.
+In 2015 about one US consumer product recall in nineteen named Amazon and no other
+major retailer. By 2026 it was nearly half.
 
 The obvious objection is that e-commerce simply grew. It does not hold. Online
 selling overall roughly doubled over the same period while Amazon quadrupled,

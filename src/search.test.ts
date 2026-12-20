@@ -143,11 +143,15 @@ describe('search: the same product spelled another way', () => {
     ['Grill Brush', 'brushes'], ['Fleximounts E-Bikes', 'ebike'],
     ['Retrospec Ebikes', 'e-bike'], ['Electric Bicycles', 'e-bike'],
     ['Top Mount Refrigerators', 'fridge'], ['Plush Toy', 'toys'],
+    ['Electric Scooters', 'e-scooter'], ['Smoke and Carbon Monoxide Detectors', 'co detector'],
+    ['Smoke and CO Detectors', 'co detectors'], ['Evening Dresses', 'dress'],
   ])('%s is found by "%s"', (name, query) => expect(found(name, query)).toBe(true))
 
   it.each([
     ['Mountain Bike', 'e-bike'], ['The Bike Helmet', 'ebike'],
-    ['Lenovo Laptop', 'lens'], ['Glass Table', 'glue'],
+    ['Lenovo Laptop', 'lens'], ['Glass Table', 'glasses'],
+    ['Laziza 6-Drawer Dressers', 'dresses'], ['Portable Speakers', 'tables'],
+    ['Pressure Washers', 'presses'], ['Child Restraints', 'trains'], ['Corner Cabinet', 'co detector'],
   ])('%s is not found by "%s"', (name, query) => expect(found(name, query)).toBe(false))
 
   it('marks the words it matched on, not only the ones typed', () => {

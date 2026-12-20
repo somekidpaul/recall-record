@@ -7,7 +7,7 @@
     <title>The Recall Record: nearly half of US consumer product recalls now name only Amazon</title>
     <meta
       name="description"
-      content="Nearly half of every US consumer product recall in 2026 names Amazon as the only store, up from one in nineteen in 2015. Rebuilt weekly from free government data, with the method and the gaps shown in full."
+      content="Nearly half of every US consumer product recall in the last 12 months names Amazon as the only store, up from one in nineteen in 2015. Rebuilt weekly from free government data, with the method and the gaps shown in full."
     />
     <link rel="canonical" href="https://recallrecord.com/" />
 
@@ -22,16 +22,18 @@
     <meta property="og:title" content="Nearly half of US consumer product recalls now name only Amazon" />
     <meta
       property="og:description"
-      content="In 2015 it was one in nineteen. This year it is nearly one in two. The obvious objection is that everyone shops online now, and the data does not support it."
+      content="In 2015 it was one in nineteen. Now it is nearly one in two. The obvious objection is that everyone shops online now, and the data does not support it."
     />
     <meta property="og:image" content="https://recallrecord.com/og.png" />
-    <meta property="og:image:alt" content="A line chart showing the share of US consumer product recalls that name Amazon as the only store, rising from 0% in 2004 to 45.8% in 2026 while Walmart, Target and Home Depot stay far lower." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A line chart showing the share of US consumer product recalls that name Amazon as the only store, rising from 0% in 2004 to 46% over the last 12 months while Walmart, Target and Home Depot stay far lower." />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Nearly half of US consumer product recalls now name only Amazon" />
     <meta
       name="twitter:description"
-      content="In 2015 it was one in nineteen. This year it is nearly one in two. Built from free government data."
+      content="In 2015 it was one in nineteen. Now it is nearly one in two. Built from free government data."
     />
     <meta name="twitter:image" content="https://recallrecord.com/og.png" />
 
@@ -44,9 +46,9 @@
       {
         "@context": "https://schema.org",
         "@type": "Dataset",
-        "temporalCoverage": "2004/2026",
+        "temporalCoverage": "2004-01-01/2026-12-17",
         "name": "The Recall Record: retailer share of US consumer product recalls",
-        "description": "Share of US consumer product recalls whose CPSC retailer description names each major retailer, by year, 2004 to 2026, alongside the share naming Amazon as the sole store and the country of manufacture for each group. Includes three independent definitions of online sale, a description-length control, and per-field source coverage. Built from 10,144 CPSC notices going back to 1973.",
+        "description": "Share of US consumer product recalls whose CPSC retailer description names each major retailer, by year from 2004 and for the 12 months to 2026-12-17, alongside the share naming Amazon as the sole store and the country of manufacture for each group. Includes three independent definitions of online sale, a description-length control, and per-field source coverage. Built from 10,144 CPSC notices going back to 1973.",
         "url": "https://recallrecord.com/",
         "license": "https://www.usa.gov/government-works",
         "isAccessibleForFree": true,
@@ -103,6 +105,9 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Written by the build from the same figures as the page. Without it, a
+         reader or a crawler that does not run scripts gets an empty document. -->
+    <noscript data-summary><h1>Nearly half of every consumer product recall in America is something you could only buy on Amazon.</h1><p>In 2004, none of the 278 recalls that year named Amazon as the only store. Over the 12 months to 2026-12-17 it is 46%, or 272 of 591. Computed from CPSC recall notices. <a href="/recall-data.csv">Download the figures</a>.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

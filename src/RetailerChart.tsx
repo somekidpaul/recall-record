@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import data from './data/recalls.json'
+import { first, isNow, now, pointName, points, ratio, tickName, type Point } from './series'
 import { useMediaQuery } from './usePrefs'
 
-type Row = (typeof data.series)[number]
+type Row = Point
 
 const Y_MAX = 90
-const years = data.series.map((d) => d.year)
+const years = points.map((d) => d.year)
 
 /**
  * Two coordinate systems, because one cannot serve both.
@@ -55,7 +55,7 @@ const length = (pts: Array<[number, number]>) =>
   pts.reduce((n, p, i) => (i === 0 ? 0 : n + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])), 0)
 
 function seriesPoints(G: Geom, pick: (d: Row) => number | null): Array<[number, number]> {
-  return data.series
+  return points
     .filter((d) => pick(d) != null)
     .map((d) => [G.x(d.year), G.y(pick(d) as number)] as [number, number])
 }
@@ -183,15 +183,15 @@ export default function RetailerChart() {
    * piece is arguing against.
    */
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const i = hover ? data.series.indexOf(hover) : -1
+    const i = hover ? points.indexOf(hover) : -1
     const go = (n: number) => {
       e.preventDefault()
-      setHover(data.series[clamp(n, 0, data.series.length - 1)])
+      setHover(points[clamp(n, 0, points.length - 1)])
     }
     if (e.key === 'ArrowRight') go(i < 0 ? 0 : i + 1)
-    else if (e.key === 'ArrowLeft') go(i < 0 ? data.series.length - 1 : i - 1)
+    else if (e.key === 'ArrowLeft') go(i < 0 ? points.length - 1 : i - 1)
     else if (e.key === 'Home') go(0)
-    else if (e.key === 'End') go(data.series.length - 1)
+    else if (e.key === 'End') go(points.length - 1)
     else if (e.key === 'Escape') setHover(null)
   }
 
@@ -211,15 +211,32 @@ export default function RetailerChart() {
     [G],
   )
 
-  const first = data.series[0]
-  const last = data.series.at(-1)!
-  const amzLast = soleOnly ? last.amazonOnly! : last.retailers.amazon!
-  /* Growth rates are anchored to the ratio year, never to the first year of the
-     chart. Amazon is 0.0% in 2004, so dividing by it rendered the end-label as
-     a literal "Infinity× since ’04". */
-  const ratio = data.series.find((r) => r.year === data.ratioFirstYear)!
-  const amzFirst = soleOnly ? ratio.amazonOnly! : ratio.retailers.amazon!
+  /**
+   * The year under a pointer, from anywhere in the plot.
+   *
+   * Each year used to have its own invisible strip, sized for one year more than
+   * there are gaps between, which left a dead sliver at every boundary where the
+   * readout blinked off. On a phone a strip was 12px wide. Nearest point has no
+   * boundaries, so a finger can slide along the line.
+   */
+  const pointAt = (clientX: number) => {
+    const box = svgRef.current!.getBoundingClientRect()
+    const across = ((clientX - box.left) / box.width) * W - PAD.left
+    return points[clamp(Math.round((across / PLOT_W) * (points.length - 1)), 0, points.length - 1)]
+  }
 
+  /* A tap leaves the readout open, so a tap anywhere else has to close it. iOS
+     does not blur the chart for a tap on plain text. */
+  useEffect(() => {
+    if (!hover) return
+    const close = (e: PointerEvent) => {
+      if (!svgRef.current?.contains(e.target as Node)) setHover(null)
+    }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [hover])
+
+  const amzLast = soleOnly ? now.amazonOnly! : now.retailers.amazon!
   /* THE COMPARATOR CLAIM IS DERIVED NOW, BECAUSE THE ASSERTED ONE HAD GONE
      FALSE.
      The payoff line under the objection toggle used to end "and Walmart, Target
@@ -238,7 +255,7 @@ export default function RetailerChart() {
   const climb = COMPARATORS.map((c) => ({
     label: c.label,
     from: ratio.retailers[c.key]!,
-    to: last.retailers[c.key]!,
+    to: now.retailers[c.key]!,
   })).sort((a, b) => b.to - b.from - (a.to - a.from))[0]
 
   return (
@@ -261,7 +278,7 @@ export default function RetailerChart() {
           onClick={() => setShowControl((v) => !v)}
           tone="var(--color-control)"
           swatch="dashed"
-          label="Show how much of the rise online shopping explains"
+          detail="shows how much of the rise online shopping explains"
         >
           The obvious objection
         </Toggle>
@@ -302,7 +319,6 @@ export default function RetailerChart() {
                 type="button"
                 onClick={() => setSoleOnly(o.sole)}
                 aria-pressed={o.sole === soleOnly}
-                aria-label={o.full}
                 className={`relative z-10 rounded-full px-4 py-2 text-[14px] whitespace-nowrap transition-colors duration-150 ${
                   o.sole === soleOnly
                     ? 'text-[var(--color-paper)]'
@@ -310,6 +326,7 @@ export default function RetailerChart() {
                 }`}
               >
                 {o.label}
+                <span className="sr-only">. {o.full}</span>
               </button>
             ))}
           </div>
@@ -345,7 +362,7 @@ export default function RetailerChart() {
           tabIndex={0}
           onKeyDown={onKeyDown}
           onBlur={() => setHover(null)}
-          aria-label={`Share of US consumer product recalls naming each store, ${years[0]} to ${years.at(-1)}. Amazon rises from ${soleOnly ? first.amazonOnly : first.retailers.amazon} percent in ${first.year} to ${amzLast} percent in ${last.year}. Use arrow keys to read each year. Full figures are in the table below.`}
+          aria-label={`Share of US consumer product recalls naming each store, ${first.year} to now. Amazon goes from ${soleOnly ? first.amazonOnly : first.retailers.amazon} percent in ${first.year} to ${amzLast} percent over the last 12 months. Use arrow keys to read each year. Full figures are in the table below.`}
         >
           {[0, 25, 50, 75].map((v) => (
             <g key={v}>
@@ -370,15 +387,15 @@ export default function RetailerChart() {
               On a phone there is not room for twelve, so it drops to every
               other year. The latest year always survives the thinning, because
               it is the one the whole piece is about. */}
-          {data.series.map((d, i) => {
-            const isLast = d.year === last.year
+          {points.map((d, i) => {
+            const isLast = isNow(d)
             /* Counted back from the newest year, so the latest label always
                survives and the thinning stays stable as years are added.
                Every 2nd year on desktop, every 4th on a phone: 23 years across
                770 units leaves 35 units per label against type that is 24 wide,
                which is a collision, not a tight fit. */
             const step = isMobile ? 4 : 2
-            if (!isLast && (data.series.length - 1 - i) % step !== 0) return null
+            if (!isLast && (points.length - 1 - i) % step !== 0) return null
             return (
               <text
                 key={d.year} x={x(d.year)} y={H - (isMobile ? 12 : 16)} textAnchor="middle"
@@ -388,7 +405,7 @@ export default function RetailerChart() {
                     : 'fill-[var(--color-ink-faint)]'
                 }`}
               >
-                ’{String(d.year).slice(2)}
+                {tickName(d)}
               </text>
             )
           })}
@@ -428,9 +445,9 @@ export default function RetailerChart() {
             />
           )}
 
-          {/* The final year is still running, so its segment is drawn dashed.
-              The reader can see which part of the line is provisional without
-              reading a footnote, which is the honest version of a disclaimer. */}
+          {/* The last point is a 12 month window that moves every week, so the
+              stretch leading to it is dashed. The reader can see which part of
+              the line is provisional without reading a footnote. */}
           <path
             d={path(amazon.slice(0, -1))} fill="none" stroke="var(--color-signal)"
             strokeWidth={3.25} strokeLinecap="round" strokeLinejoin="round"
@@ -452,13 +469,13 @@ export default function RetailerChart() {
           {!isMobile && (
             <>
               <text
-                x={x(last.year) + 10} y={y(amzLast) - 9} dy="0.32em"
+                x={x(now.year) + 10} y={y(amzLast) - 9} dy="0.32em"
                 className="label-after fill-[var(--color-signal)] text-[16px] font-semibold"
               >
                 Amazon
               </text>
               <text
-                x={x(last.year) + 10} y={y(amzLast) + 10} dy="0.32em"
+                x={x(now.year) + 10} y={y(amzLast) + 10} dy="0.32em"
                 className="label-after fill-[var(--color-signal)] text-[15px] font-semibold tabular-nums"
               >
                 {amzLast}%
@@ -487,47 +504,49 @@ export default function RetailerChart() {
           {/* Resting state: a single dot marks the latest Amazon value. */}
           {!hover && (
             <circle
-              cx={x(last.year)} cy={y(amzLast)} r={4} fill="var(--color-signal)"
+              cx={x(now.year)} cy={y(amzLast)} r={4} fill="var(--color-signal)"
               className="tail-after"
             />
           )}
 
-          {/* One wide hit target per year, so hovering is forgiving. onClick is
-              here for touch: a phone fires no mouseenter, so without it the whole
-              chart was un-inspectable on mobile, which is most of the traffic. A
-              tap pins that year's tooltip; tapping another year moves it. */}
-          {data.series.map((d) => (
-            <rect
-              key={d.year} x={x(d.year) - PLOT_W / (years.length * 2)} y={PAD.top}
-              width={PLOT_W / years.length} height={PLOT_H} fill="transparent"
-              style={{ touchAction: 'manipulation' }}
-              onMouseEnter={() => setHover(d)} onMouseLeave={() => setHover(null)}
-              onClick={() => setHover(d)}
-            />
-          ))}
+          {/* One surface over the whole plot. pan-y leaves vertical swipes to the
+              page, so a thumb resting here can still scroll past the chart. */}
+          <rect
+            data-plot x={PAD.left - 10} y={PAD.top} width={PLOT_W + 20} height={PLOT_H}
+            fill="transparent" style={{ touchAction: 'pan-y' }}
+            onPointerDown={(e) => setHover(pointAt(e.clientX))}
+            onPointerMove={(e) => setHover(pointAt(e.clientX))}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(null) }}
+          />
         </svg>
 
         {hover && (
           <div
-            className="pointer-events-none absolute z-10 w-max min-w-[15rem] -translate-x-1/2 -translate-y-full rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] px-5 py-4 shadow-2xl"
+            data-readout
+            className="pointer-events-none absolute z-10 w-[var(--tip)] -translate-y-full rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] px-4 py-3.5 shadow-2xl [--tip:min(17rem,100%)] sm:px-5 sm:py-4 sm:[--tip:min(26rem,100%)]"
             style={{
-              // Positioned from the viewBox in percentages, so it tracks the
-              // point at every container width without a resize listener.
-              left: `${clamp((x(hover.year) / W) * 100, 12, 88)}%`,
+              /* Positioned from the viewBox in percentages, so it tracks the
+                 point at every container width without a resize listener.
+
+                 THE BOX IS KEPT INSIDE THE CHART, where it used to be the box's
+                 middle. The width was whatever the longest line needed, 398px
+                 on a 375px phone, and the clamp held its centre between 12 and
+                 88 percent. Tapping the newest point put every percentage off
+                 the right of the screen. */
+              left: `clamp(0px, calc(${(x(hover.year) / W) * 100}% - var(--tip) / 2), calc(100% - var(--tip)))`,
               top: `${(topOf(G, hover, soleOnly, showControl) / H) * 100}%`,
               marginTop: '-14px',
             }}
           >
-            <div className="flex items-baseline justify-between gap-5 border-b border-[var(--color-rule)] pb-3">
-              <span className="font-[family-name:var(--font-display)] text-[24px] leading-none tracking-tight text-[var(--color-ink)] tabular-nums">
-                {hover.year}
+            <div className="flex items-baseline justify-between gap-3 border-b border-[var(--color-rule)] pb-3">
+              <span className="font-[family-name:var(--font-display)] text-[20px] leading-none tracking-tight whitespace-nowrap text-[var(--color-ink)] tabular-nums sm:text-[24px]">
+                {pointName(hover)}
               </span>
-              <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-wider text-[var(--color-ink-faint)] tabular-nums">
+              <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider whitespace-nowrap text-[var(--color-ink-faint)] tabular-nums sm:text-[13px]">
                 {hover.recalls} recalls
-                {hover.year === last.year ? ' so far' : ''}
               </span>
             </div>
-            <dl className="mt-3.5 grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2.5">
+            <dl className="mt-3 grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1.5 sm:mt-3.5 sm:gap-y-2.5">
               {readout(hover, soleOnly, showControl).map((s) => (
                 <div key={s.key} className="contents">
                   <dt
@@ -574,7 +593,7 @@ export default function RetailerChart() {
 
       {/* The only place the comparators are named, on every viewport.
           HTML type at a real size, rather than SVG type competing for eleven
-          percentage points of vertical room. Values are the latest year. */}
+          percentage points of vertical room. Values are the last 12 months. */}
       {/* The number sits next to its name, not at the far edge of a cell.
           `ml-auto` pushed every value to the right of a fixed-width column, so
           the gap between a label and its own figure was set by the length of
@@ -582,7 +601,7 @@ export default function RetailerChart() {
           A legend read that way looks like five unrelated pairs. */}
       {(
         <ul className="m-0 mt-6 flex list-none flex-wrap gap-x-7 gap-y-3 p-0 sm:mt-7">
-          {readout(last, soleOnly, showControl).map((s) => (
+          {readout(now, soleOnly, showControl).map((s) => (
             <li key={s.key} className="flex items-baseline gap-2 text-[14px] leading-snug">
               <span
                 aria-hidden
@@ -601,7 +620,7 @@ export default function RetailerChart() {
       {/* Announced to screen readers as the keyboard selection moves. */}
       <p className="sr-only" role="status" aria-live="polite">
         {hover
-          ? `${hover.year}: ${readout(hover, soleOnly, showControl)
+          ? `${pointName(hover)}: ${readout(hover, soleOnly, showControl)
               .map((s) => `${s.label} ${s.value} percent`)
               .join(', ')}`
           : ''}
@@ -636,9 +655,9 @@ export default function RetailerChart() {
           </tr>
         </thead>
         <tbody>
-          {data.series.map((d) => (
+          {points.map((d) => (
             <tr key={d.year}>
-              <th scope="row">{d.year}</th>
+              <th scope="row">{pointName(d)}</th>
               <td>{d.recalls}</td>
               <td>{d.retailers.amazon}%</td>
               <td>{d.amazonOnly}%</td>
@@ -657,14 +676,14 @@ export default function RetailerChart() {
           The share of US consumer product recalls that mention each company. CPSC writes down where a
           product was sold as one sentence, so this counts <em>mentions</em>, not sales or
           market share. A few of the Amazon-only recalls also name a small shop or the brand&rsquo;s
-          own website. Take those out and it is still {last.soleCleanShare}% of every recall this
-          year, {last.soleClean} of {last.recalls}.
+          own website. Take those out and it is still {now.soleCleanShare}% of every recall in the
+          last 12 months, {now.soleClean} of {now.recalls}.
         </p>
         <p className="mt-3 mb-0">
           {showControl ? (
             <strong className="font-semibold text-[var(--color-ink)]">
               Among recalls sold online at all, the share naming Amazon went from{' '}
-              {ratio.amazonOfOnline}% in {ratio.year} to {last.amazonOfOnline}% in {last.year}.
+              {ratio.amazonOfOnline}% in {ratio.year} to {now.amazonOfOnline}% over the last 12 months.
               Online shopping growing cannot
               explain a share measured inside online shopping. Over the same stretch the biggest
               climb by any other store on this chart is {climb.label}, from {climb.from}% to{' '}
@@ -696,15 +715,16 @@ function Toggle({
   onClick,
   tone = 'var(--color-signal)',
   swatch,
-  label,
+  detail,
   children,
 }: {
   on: boolean
   onClick: () => void
   tone?: string
   swatch?: 'solid' | 'dashed'
-  /** The full sentence, for anyone whose reading of the label is not visual. */
-  label?: string
+  /** Read out after the visible label, never instead of it, so a person using
+      voice control can say the words they see. */
+  detail?: string
   children: React.ReactNode
 }) {
   return (
@@ -712,7 +732,6 @@ function Toggle({
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      aria-label={label}
       className={`flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-[15px] transition-colors ${
         on
           ? ''
@@ -734,6 +753,7 @@ function Toggle({
         </svg>
       )}
       {children}
+      {detail && <span className="sr-only">, {detail}</span>}
     </button>
   )
 }

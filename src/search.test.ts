@@ -13,7 +13,7 @@
  * have. It is now a type-level field and a test.
  */
 import { describe, it, expect } from 'vitest'
-import { prepare, search, segments, titleFromUrl, type Index, type Row } from './search'
+import { compile, prepare, search, segments, titleFromUrl, type Index, type Row } from './search'
 
 /** A row builder, so each test states only the field it cares about. */
 const row = (n: string, over: Partial<Row> = {}): Row => ({
@@ -70,10 +70,9 @@ describe('search: reported totals', () => {
   it('the barcode path also reports a total', () => {
     const rows = [row('Some toy', { c: '012345678905' } as Partial<Row>)]
     const r = search(prepare(index(rows)), '012345678905', 40)
-    if (r.hits.length) {
-      expect(r.total).toBe(r.hits.length)
-      expect(r.counts.exact).toBe(r.total)
-    }
+    expect(r.total).toBe(1)
+    expect(r.hits.length).toBe(1)
+    expect(r.counts.exact).toBe(1)
   })
 })
 
@@ -126,6 +125,39 @@ describe('search: matching', () => {
     const rows = [row('A'), row('B stroller'), row('C')]
     const r = search(prepare(index(rows)), 'stroller', 40)
     expect(r.hits[0].i).toBe(1)
+  })
+})
+
+/**
+ * A shopper and a press office do not spell alike. Each pair here was a real
+ * miss: "powerbank" found 1 recall where "power bank" found 36.
+ */
+describe('search: the same product spelled another way', () => {
+  const found = (name: string, query: string) =>
+    search(prepare(index([row(name)])), query, 40).total === 1
+
+  it.each([
+    ['Portable Power Banks', 'powerbank'], ['Portable Powerbanks', 'power bank'],
+    ['Folding Stroller', 'strollers'], ['Folding Strollers', 'stroller'],
+    ['Lithium Coin Batteries', 'battery'], ['Coin Battery', 'batteries'],
+    ['Grill Brush', 'brushes'], ['Fleximounts E-Bikes', 'ebike'],
+    ['Retrospec Ebikes', 'e-bike'], ['Electric Bicycles', 'e-bike'],
+    ['Top Mount Refrigerators', 'fridge'], ['Plush Toy', 'toys'],
+  ])('%s is found by "%s"', (name, query) => expect(found(name, query)).toBe(true))
+
+  it.each([
+    ['Mountain Bike', 'e-bike'], ['The Bike Helmet', 'ebike'],
+    ['Lenovo Laptop', 'lens'], ['Glass Table', 'glue'],
+  ])('%s is not found by "%s"', (name, query) => expect(found(name, query)).toBe(false))
+
+  it('marks the words it matched on, not only the ones typed', () => {
+    const marked = (t: string, q: string) => segments(t, q).filter((s) => s.hit).map((s) => s.s)
+    expect(marked('EBL Power Bank', 'powerbank')).toEqual(['Power Bank'])
+    expect(marked('Folding Stroller', 'strollers')).toEqual(['Stroller'])
+  })
+
+  it('a link with hundreds of words does not become hundreds of scans', () => {
+    expect(compile('word '.repeat(500)).words.length).toBeLessThanOrEqual(12)
   })
 })
 

@@ -13,14 +13,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const d = JSON.parse(await readFile(join(ROOT, 'src/data/recalls.json'), 'utf8'))
 
 const first = d.series[0]
-const last = d.series.at(-1)
+const last = d.now
+const points = [...d.series, d.now]
 const W = 1200, H = 630
 const PAD = 72, PLOT_L = PAD, PLOT_R = W - PAD - 190
 const PLOT_T = 300, PLOT_B = H - 108
 const x = (y) => PLOT_L + ((y - first.year) / (last.year - first.year)) * (PLOT_R - PLOT_L)
 const y = (v) => PLOT_B - (v / 90) * (PLOT_B - PLOT_T)
 const line = (pick) =>
-  d.series.map((s, i) => `${i ? 'L' : 'M'}${x(s.year).toFixed(1)},${y(pick(s)).toFixed(1)}`).join(' ')
+  points.map((s, i) => `${i ? 'L' : 'M'}${x(s.year).toFixed(1)},${y(pick(s)).toFixed(1)}`).join(' ')
 
 /**
  * THE CARD WAS ARGUING WITH ITSELF, and this is the surface strangers see first.
@@ -33,12 +34,12 @@ const line = (pick) =>
  * Everything here is now the sole-retailer measure: the same number as the
  * headline, the chart's opening state, and the sentence on the card.
  *
- * The headline word is derived for the same reason it is derived on the page.
- * It was hardcoded to "Half" against a figure that reads 49.6% and will cross
- * fifty in both directions, so the card would have gone quietly wrong on a
- * Friday rebuild with nobody watching. Understating is the safe direction.
+ * The headline words come from the build, not from a threshold kept here. This
+ * file had its own copy of "Half or Nearly half", and with no lower band it would
+ * have drawn "Nearly half of US recalls" beside a line ending at 0% on the first
+ * Friday of a new year.
  */
-const headlineWord = last.amazonOnly >= 50 ? 'Half' : 'Nearly half'
+const headlineWord = d.headline.quantity
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="#100c0a"/>
@@ -54,7 +55,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 
   <text x="${x(last.year) + 24}" y="${y(last.amazonOnly) - 6}" fill="#fb7a52" font-family="Menlo,monospace" font-size="30" font-weight="bold">${last.amazonOnly}%</text>
   <text x="${x(last.year) + 24}" y="${y(last.amazonOnly) + 24}" fill="#9b8f86" font-family="Menlo,monospace" font-size="19">Amazon</text>
-  <text x="${PAD}" y="${PLOT_B + 34}" fill="#9b8f86" font-family="Menlo,monospace" font-size="19">${first.amazonOnly}% in ${first.year}, ${last.amazonOnly}% in ${last.year}</text>
+  <text x="${PAD}" y="${PLOT_B + 34}" fill="#9b8f86" font-family="Menlo,monospace" font-size="19">${first.amazonOnly}% in ${first.year}, ${last.amazonOnly}% over the last 12 months</text>
 
   <text x="${PAD}" y="${H - 44}" fill="#9b8f86" font-family="Menlo,monospace" font-size="19">${d.corpusTotal.toLocaleString()} CPSC recalls · data through ${d.newestRecallDate}</text>
   <text x="${W - PAD}" y="${H - 44}" fill="#9b8f86" font-family="Menlo,monospace" font-size="19" text-anchor="end">somekidpaul.com</text>

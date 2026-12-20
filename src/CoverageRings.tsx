@@ -1,4 +1,5 @@
 import data from './data/recalls.json'
+import { tickName } from './series'
 
 /**
  * Sized from the type. The widest label is "35.3%", measured at 57 x 21px, so
@@ -24,13 +25,13 @@ const FIELDS: Field[] = [
   {
     label: 'Importer',
     value: cov.importers,
-    note: 'Roughly two in three, and falling.',
+    note: 'Filled in on some and not others.',
     trend: 'importer',
   },
   {
     label: 'Manufacturer',
     value: cov.manufacturers,
-    note: 'Mostly empty, and emptier every year. Nothing here relies on it.',
+    note: 'Mostly empty, and far emptier than it used to be. Nothing here relies on it.',
     trend: 'manufacturer',
   },
 ]
@@ -239,8 +240,7 @@ function Sparkline({
         <circle cx={w} cy={at(vals.at(-1)!, vals.length - 1)[1]} r={2.75} fill={color} />
       </svg>
       <p className="m-0 mt-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.08em] text-[var(--color-ink-faint)] tabular-nums">
-        {vals[0].pct}% ’{String(vals[0].year).slice(2)} → {vals.at(-1)!.pct}% ’
-        {String(vals.at(-1)!.year).slice(2)}
+        {vals[0].pct}% {tickName(vals[0])} → {vals.at(-1)!.pct}% {tickName(vals.at(-1)!)}
       </p>
     </div>
   )

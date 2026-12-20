@@ -1,8 +1,94 @@
 {
-  "partialYear": {
+  "headline": {
+    "quantity": "Nearly half",
+    "ratio": "nearly one in two"
+  },
+  "now": {
     "year": 2026,
-    "throughDate": "2026-12-17",
-    "monthsElapsed": 12
+    "from": "2025-12-18",
+    "to": "2026-12-17",
+    "origin": {
+      "coverage": 99.3,
+      "soleN": 270,
+      "restN": 317,
+      "soleChina": 94.8,
+      "restChina": 67.8
+    },
+    "recalls": 591,
+    "retailerFieldPopulated": 100,
+    "retailers": {
+      "amazon": 59.4,
+      "walmart": 11.8,
+      "target": 5.6,
+      "homeDepot": 3.7,
+      "ebay": 1.2
+    },
+    "amazonOnly": 46,
+    "amazonOnlyCount": 272,
+    "soleAlsoDirect": 25,
+    "soleAlsoStore": 10,
+    "soleClean": 241,
+    "soleCleanPct": 88.6,
+    "soleCleanShare": 40.8,
+    "online": {
+      "strict": 78,
+      "mid": 87.5,
+      "loose": 87.5
+    },
+    "medianDescriptionChars": 96,
+    "amazonAmongShort": 62.5,
+    "amazonOfOnline": 67.9,
+    "onlineCount": 517,
+    "shortCount": 464,
+    "manufacturerPct": 20.3,
+    "importerPct": 50.3
+  },
+  "pace": {
+    "yearAgo": {
+      "recalls": 413,
+      "amazonOnly": 31,
+      "amazonOnlyCount": 128
+    },
+    "sixMonthsAgo": {
+      "recalls": 509,
+      "amazonOnly": 44.4,
+      "amazonOnlyCount": 226
+    },
+    "quarters": [
+      {
+        "from": "2025-12-18",
+        "to": "2026-03-17",
+        "recalls": 136,
+        "amazonOnly": 52.9,
+        "amazonOnlyCount": 72
+      },
+      {
+        "from": "2026-03-18",
+        "to": "2026-06-17",
+        "recalls": 161,
+        "amazonOnly": 46.6,
+        "amazonOnlyCount": 75
+      },
+      {
+        "from": "2026-06-18",
+        "to": "2026-09-17",
+        "recalls": 166,
+        "amazonOnly": 42.2,
+        "amazonOnlyCount": 70
+      },
+      {
+        "from": "2026-09-18",
+        "to": "2026-12-17",
+        "recalls": 128,
+        "amazonOnly": 43,
+        "amazonOnlyCount": 55
+      }
+    ]
+  },
+  "earlyYear": {
+    "year": 2025,
+    "throughMarch": 21,
+    "final": 31.9
   },
   "source": "https://www.saferproducts.gov/RestWebServices/Recall?format=json",
   "license": "US Government public domain",
@@ -13,13 +99,16 @@
     "preReliableRecalls": 2619,
     "preReliableRetailerPct": 38.2,
     "amazonAtReliableStart": 0,
-    "analyzedFrom": 2004
+    "analyzedFrom": 2004,
+    "settledThrough": 2025,
+    "settledMinRetailerPct": 99.4
   },
   "upcCoverage": 4.5,
   "firstYear": 2004,
   "coverageFirstYear": 2015,
   "ratioFirstYear": 2015,
   "newestRecallDate": "2026-12-17",
+  "chartedTotal": 7525,
   "series": [
     {
       "year": 2004,
@@ -55,7 +144,9 @@
       "amazonAmongShort": 0,
       "amazonOfOnline": 0,
       "onlineCount": 14,
-      "shortCount": 191
+      "shortCount": 191,
+      "manufacturerPct": 81.7,
+      "importerPct": 15.5
     },
     {
       "year": 2005,
@@ -91,7 +182,9 @@
       "amazonAmongShort": 0,
       "amazonOfOnline": 7.7,
       "onlineCount": 13,
-      "shortCount": 250
+      "shortCount": 250,
+      "manufacturerPct": 65,
+      "importerPct": 19.8
     },
     {
       "year": 2006,
@@ -127,7 +220,9 @@
       "amazonAmongShort": 0,
       "amazonOfOnline": 3.2,
       "onlineCount": 31,
-      "shortCount": 230
+      "shortCount": 230,
+      "manufacturerPct": 55.5,
+      "importerPct": 29.8
     },
     {
       "year": 2007,
@@ -163,7 +258,9 @@
       "amazonAmongShort": 0.3,
       "amazonOfOnline": 2.1,
       "onlineCount": 48,
-      "shortCount": 367
+      "shortCount": 367,
+      "manufacturerPct": 41.8,
+      "importerPct": 45.8
     },
     {
       "year": 2008,
@@ -199,7 +296,9 @@
       "amazonAmongShort": 0.3,
       "amazonOfOnline": 4.5,
       "onlineCount": 67,
-      "shortCount": 319
+      "shortCount": 319,
+      "manufacturerPct": 46.2,
+      "importerPct": 43.1
     },
     {
       "year": 2009,
@@ -235,7 +334,9 @@
       "amazonAmongShort": 1,
       "amazonOfOnline": 12.5,
       "onlineCount": 72,
-      "shortCount": 288
+      "shortCount": 288,
+      "manufacturerPct": 47.5,
+      "importerPct": 37.3
     },
     {
       "year": 2010,
@@ -271,7 +372,9 @@
       "amazonAmongShort": 2.9,
       "amazonOfOnline": 17.3,
       "onlineCount": 98,
-      "shortCount": 272
+      "shortCount": 272,
+      "manufacturerPct": 39.8,
+      "importerPct": 45.6
     },
     {
       "year": 2011,
@@ -307,7 +410,9 @@
       "amazonAmongShort": 3,
       "amazonOfOnline": 21.8,
       "onlineCount": 119,
-      "shortCount": 234
+      "shortCount": 234,
+      "manufacturerPct": 44.7,
+      "importerPct": 52.4
     },
     {
       "year": 2012,
@@ -343,7 +448,9 @@
       "amazonAmongShort": 4,
       "amazonOfOnline": 21.5,
       "onlineCount": 121,
-      "shortCount": 223
+      "shortCount": 223,
+      "manufacturerPct": 51.3,
+      "importerPct": 57.4
     },
     {
       "year": 2013,
@@ -379,7 +486,9 @@
       "amazonAmongShort": 8.9,
       "amazonOfOnline": 28,
       "onlineCount": 168,
-      "shortCount": 191
+      "shortCount": 191,
+      "manufacturerPct": 51.4,
+      "importerPct": 65.9
     },
     {
       "year": 2014,
@@ -415,7 +524,9 @@
       "amazonAmongShort": 3,
       "amazonOfOnline": 24.1,
       "onlineCount": 137,
-      "shortCount": 197
+      "shortCount": 197,
+      "manufacturerPct": 50.3,
+      "importerPct": 54.1
     },
     {
       "year": 2015,
@@ -451,7 +562,9 @@
       "amazonAmongShort": 6.7,
       "amazonOfOnline": 29.4,
       "onlineCount": 153,
-      "shortCount": 195
+      "shortCount": 195,
+      "manufacturerPct": 31.1,
+      "importerPct": 63.3
     },
     {
       "year": 2016,
@@ -487,7 +600,9 @@
       "amazonAmongShort": 13.4,
       "amazonOfOnline": 39.5,
       "onlineCount": 205,
-      "shortCount": 186
+      "shortCount": 186,
+      "manufacturerPct": 31.8,
+      "importerPct": 67.9
     },
     {
       "year": 2017,
@@ -523,7 +638,9 @@
       "amazonAmongShort": 16.9,
       "amazonOfOnline": 40.4,
       "onlineCount": 166,
-      "shortCount": 172
+      "shortCount": 172,
+      "manufacturerPct": 38.9,
+      "importerPct": 67.9
     },
     {
       "year": 2018,
@@ -559,7 +676,9 @@
       "amazonAmongShort": 13.5,
       "amazonOfOnline": 37.8,
       "onlineCount": 148,
-      "shortCount": 155
+      "shortCount": 155,
+      "manufacturerPct": 62.8,
+      "importerPct": 69.4
     },
     {
       "year": 2019,
@@ -595,7 +714,9 @@
       "amazonAmongShort": 14.1,
       "amazonOfOnline": 34.3,
       "onlineCount": 140,
-      "shortCount": 170
+      "shortCount": 170,
+      "manufacturerPct": 49.8,
+      "importerPct": 72.2
     },
     {
       "year": 2020,
@@ -631,7 +752,9 @@
       "amazonAmongShort": 27.1,
       "amazonOfOnline": 39.9,
       "onlineCount": 183,
-      "shortCount": 177
+      "shortCount": 177,
+      "manufacturerPct": 44.4,
+      "importerPct": 61.5
     },
     {
       "year": 2021,
@@ -667,7 +790,9 @@
       "amazonAmongShort": 28.8,
       "amazonOfOnline": 47.8,
       "onlineCount": 157,
-      "shortCount": 139
+      "shortCount": 139,
+      "manufacturerPct": 33.8,
+      "importerPct": 71.7
     },
     {
       "year": 2022,
@@ -703,7 +828,9 @@
       "amazonAmongShort": 28,
       "amazonOfOnline": 45.3,
       "onlineCount": 214,
-      "shortCount": 161
+      "shortCount": 161,
+      "manufacturerPct": 31.8,
+      "importerPct": 67.8
     },
     {
       "year": 2023,
@@ -739,7 +866,9 @@
       "amazonAmongShort": 36.6,
       "amazonOfOnline": 50.8,
       "onlineCount": 244,
-      "shortCount": 194
+      "shortCount": 194,
+      "manufacturerPct": 36.1,
+      "importerPct": 62.3
     },
     {
       "year": 2024,
@@ -775,7 +904,9 @@
       "amazonAmongShort": 37.1,
       "amazonOfOnline": 53.4,
       "onlineCount": 238,
-      "shortCount": 194
+      "shortCount": 194,
+      "manufacturerPct": 30.2,
+      "importerPct": 65.2
     },
     {
       "year": 2025,
@@ -811,43 +942,9 @@
       "amazonAmongShort": 53.3,
       "amazonOfOnline": 53.1,
       "onlineCount": 311,
-      "shortCount": 306
-    },
-    {
-      "year": 2026,
-      "origin": {
-        "coverage": 99.3,
-        "soleN": 262,
-        "restN": 310,
-        "soleChina": 94.7,
-        "restChina": 67.7
-      },
-      "recalls": 576,
-      "retailerFieldPopulated": 100,
-      "retailers": {
-        "amazon": 59.2,
-        "walmart": 11.6,
-        "target": 5.4,
-        "homeDepot": 3.6,
-        "ebay": 1.2
-      },
-      "amazonOnly": 45.8,
-      "amazonOnlyCount": 264,
-      "soleAlsoDirect": 24,
-      "soleAlsoStore": 10,
-      "soleClean": 234,
-      "soleCleanPct": 88.6,
-      "soleCleanShare": 40.6,
-      "online": {
-        "strict": 78,
-        "mid": 87.2,
-        "loose": 87.2
-      },
-      "medianDescriptionChars": 98,
-      "amazonAmongShort": 62.4,
-      "amazonOfOnline": 67.9,
-      "onlineCount": 502,
-      "shortCount": 452
+      "shortCount": 306,
+      "manufacturerPct": 27.6,
+      "importerPct": 51
     }
   ],
   "coverage": {
@@ -1051,264 +1148,32 @@
       }
     ]
   },
-  "manufacturerTest": [
-    {
-      "year": 2004,
+  "manufacturerTest": {
+    "last12": {
       "amazonOnly": {
-        "n": 0,
-        "manufacturerKnown": null
+        "n": 272,
+        "manufacturerKnown": 19.1
       },
       "everythingElse": {
-        "n": 278,
-        "manufacturerKnown": 81.7
+        "n": 319,
+        "manufacturerKnown": 21.3
       }
     },
-    {
-      "year": 2005,
+    "prior12": {
       "amazonOnly": {
-        "n": 1,
-        "manufacturerKnown": 100
+        "n": 128,
+        "manufacturerKnown": 29.7
       },
       "everythingElse": {
-        "n": 322,
-        "manufacturerKnown": 64.9
-      }
-    },
-    {
-      "year": 2006,
-      "amazonOnly": {
-        "n": 1,
-        "manufacturerKnown": 100
-      },
-      "everythingElse": {
-        "n": 318,
-        "manufacturerKnown": 55.3
-      }
-    },
-    {
-      "year": 2007,
-      "amazonOnly": {
-        "n": 0,
-        "manufacturerKnown": null
-      },
-      "everythingElse": {
-        "n": 452,
-        "manufacturerKnown": 41.8
-      }
-    },
-    {
-      "year": 2008,
-      "amazonOnly": {
-        "n": 0,
-        "manufacturerKnown": null
-      },
-      "everythingElse": {
-        "n": 392,
-        "manufacturerKnown": 46.2
-      }
-    },
-    {
-      "year": 2009,
-      "amazonOnly": {
-        "n": 3,
-        "manufacturerKnown": 33.3
-      },
-      "everythingElse": {
-        "n": 380,
-        "manufacturerKnown": 47.6
-      }
-    },
-    {
-      "year": 2010,
-      "amazonOnly": {
-        "n": 6,
-        "manufacturerKnown": 66.7
-      },
-      "everythingElse": {
-        "n": 356,
-        "manufacturerKnown": 39.3
-      }
-    },
-    {
-      "year": 2011,
-      "amazonOnly": {
-        "n": 8,
-        "manufacturerKnown": 25
-      },
-      "everythingElse": {
-        "n": 305,
-        "manufacturerKnown": 45.2
-      }
-    },
-    {
-      "year": 2012,
-      "amazonOnly": {
-        "n": 10,
-        "manufacturerKnown": 50
-      },
-      "everythingElse": {
-        "n": 300,
-        "manufacturerKnown": 51.3
-      }
-    },
-    {
-      "year": 2013,
-      "amazonOnly": {
-        "n": 22,
-        "manufacturerKnown": 40.9
-      },
-      "everythingElse": {
-        "n": 268,
-        "manufacturerKnown": 52.2
-      }
-    },
-    {
-      "year": 2014,
-      "amazonOnly": {
-        "n": 8,
-        "manufacturerKnown": 50
-      },
-      "everythingElse": {
-        "n": 288,
-        "manufacturerKnown": 50.3
-      }
-    },
-    {
-      "year": 2015,
-      "amazonOnly": {
-        "n": 16,
-        "manufacturerKnown": 18.8
-      },
-      "everythingElse": {
-        "n": 289,
-        "manufacturerKnown": 31.8
-      }
-    },
-    {
-      "year": 2016,
-      "amazonOnly": {
-        "n": 33,
-        "manufacturerKnown": 21.2
-      },
-      "everythingElse": {
-        "n": 297,
-        "manufacturerKnown": 33
-      }
-    },
-    {
-      "year": 2017,
-      "amazonOnly": {
-        "n": 27,
-        "manufacturerKnown": 33.3
-      },
-      "everythingElse": {
-        "n": 253,
-        "manufacturerKnown": 39.5
-      }
-    },
-    {
-      "year": 2018,
-      "amazonOnly": {
-        "n": 19,
-        "manufacturerKnown": 68.4
-      },
-      "everythingElse": {
-        "n": 239,
-        "manufacturerKnown": 62.3
-      }
-    },
-    {
-      "year": 2019,
-      "amazonOnly": {
-        "n": 20,
-        "manufacturerKnown": 70
-      },
-      "everythingElse": {
-        "n": 221,
-        "manufacturerKnown": 48
-      }
-    },
-    {
-      "year": 2020,
-      "amazonOnly": {
-        "n": 33,
-        "manufacturerKnown": 42.4
-      },
-      "everythingElse": {
-        "n": 224,
-        "manufacturerKnown": 44.6
-      }
-    },
-    {
-      "year": 2021,
-      "amazonOnly": {
-        "n": 30,
-        "manufacturerKnown": 56.7
-      },
-      "everythingElse": {
-        "n": 189,
-        "manufacturerKnown": 30.2
-      }
-    },
-    {
-      "year": 2022,
-      "amazonOnly": {
-        "n": 41,
-        "manufacturerKnown": 22
-      },
-      "everythingElse": {
-        "n": 251,
-        "manufacturerKnown": 33.5
-      }
-    },
-    {
-      "year": 2023,
-      "amazonOnly": {
-        "n": 66,
-        "manufacturerKnown": 28.8
-      },
-      "everythingElse": {
-        "n": 258,
-        "manufacturerKnown": 38
-      }
-    },
-    {
-      "year": 2024,
-      "amazonOnly": {
-        "n": 61,
-        "manufacturerKnown": 19.7
-      },
-      "everythingElse": {
-        "n": 244,
-        "manufacturerKnown": 32.8
-      }
-    },
-    {
-      "year": 2025,
-      "amazonOnly": {
-        "n": 134,
-        "manufacturerKnown": 29.1
-      },
-      "everythingElse": {
-        "n": 286,
-        "manufacturerKnown": 26.9
-      }
-    },
-    {
-      "year": 2026,
-      "amazonOnly": {
-        "n": 264,
-        "manufacturerKnown": 19.3
-      },
-      "everythingElse": {
-        "n": 312,
-        "manufacturerKnown": 21.2
+        "n": 285,
+        "manufacturerKnown": 27
       }
     }
-  ],
+  },
   "biggest": [
     {
       "title": "Walmart Recalls Over 4.4 Million Expert Grill Brushes Due to Ingestion Hazard",
+      "firm": "Walmart",
       "product": "Metal Wire Bristle Grill Brushes",
       "units": 4477655,
       "unitsRaw": "About 4,477,655",
@@ -1323,6 +1188,7 @@
     },
     {
       "title": "Little Giant Recalls Ladders with Rapid Locks Due to Risk of Serious Injury from Fall Hazard",
+      "firm": "Little Giant",
       "product": "Little Giant ladders with Rapid Locks",
       "units": 3662000,
       "unitsRaw": "About 3,662,000",
@@ -1337,6 +1203,7 @@
     },
     {
       "title": "Conair Expands Recall of Cuisinart Grill Brushes Due to Ingestion Hazard; Over 3.6 Million Brushes Now Recalled",
+      "firm": "Conair",
       "product": "Metal Wire Bristle Grill Brushes",
       "units": 1905805,
       "unitsRaw": "About 1,905,805 additional brushes (Conair previously recalled 1,719,995 grill brushes in July 2026 for a total of 3,625,800)",
@@ -1351,6 +1218,7 @@
     },
     {
       "title": "Louisville Ladder Recalls Over One Million Attic Stairway Ladders Due to Risk of Serious Injury or Death from Fall Hazard",
+      "firm": "Louisville Ladder",
       "product": "Louisville, Featherlite, Lite & Century Attic Stairway Ladders with gas struts",
       "units": 1770000,
       "unitsRaw": "1,770,000 (In addition, about 13,054 were sold in Canada)",
@@ -1365,6 +1233,7 @@
     },
     {
       "title": "Conair Recalls Over One Million Cuisinart Grill Brushes Due to Ingestion Hazard",
+      "firm": "Conair",
       "product": "Metal Wire Bristle Grill Brushes",
       "units": 1719995,
       "unitsRaw": "About 1,719,995",
@@ -1379,6 +1248,7 @@
     },
     {
       "title": "Thrasio Recalls Angry Orange Enzyme Stain Removers Due to Risk of Exposure to Bacteria",
+      "firm": "Thrasio",
       "product": "Angry Orange Enzyme Stain Removers",
       "units": 1500000,
       "unitsRaw": "About 1,500,000 (In addition, about 43,700 were sold in Canada)",
@@ -1393,6 +1263,7 @@
     },
     {
       "title": "Black & Decker Recalls Over One Million of Certain DEWALT 10” Circular Saw Blades Due to Risk of Serious Injury from Puncture and Laceration Hazards",
+      "firm": "Black & Decker",
       "product": "DEWALT DWA11060 and DWA11080 10” Circular Saw Blades",
       "units": 1132410,
       "unitsRaw": "About 1,132,410 (In addition, about 115,580 in Canada)",
@@ -1407,6 +1278,7 @@
     },
     {
       "title": "Bayer Recalls 6 mL Size Afrin Original Nasal Spray Bottles Due to Risk of Serious Injury or Illness from Child Poisoning; Violates Mandatory Standard for Child-Resistant Packaging",
+      "firm": "Bayer",
       "product": "Travel Size Afrin® Original Nasal Spray 6 mL Bottles",
       "units": 786100,
       "unitsRaw": "About 786,100",
@@ -1421,6 +1293,7 @@
     },
     {
       "title": "E Mishan Recalls Granitestone Diamond Pro Blue Stainless Sauté Pans Due to Impact and Burn Hazards",
+      "firm": "E Mishan",
       "product": "Granitestone Diamond Pro Blue Sauté Pans",
       "units": 740000,
       "unitsRaw": "About 740,000",
@@ -1435,6 +1308,7 @@
     },
     {
       "title": "Wagner Spray Tech Recalls 900 Series Power Steamers Due to Burn Hazard",
+      "firm": "Wagner Spray Tech",
       "product": "Wagner 900 Series Power Steamers",
       "units": 700000,
       "unitsRaw": "About 700,000 (In addition, about 8,000 in Canada)",
@@ -1451,6 +1325,7 @@
   "recent": [
     {
       "title": "American Play Recalls Vuly Play Children’s Playground Equipment Due to Risk of Serious Injury from Fall Hazard",
+      "firm": "American Play",
       "product": "Vuly Play Max 2.1 Swing Sets and Quest 2.1 Monkey Bar Playsets",
       "units": 9236,
       "unitsRaw": "About 9,236 (In addition, about 1,278 were sold in Canada)",
@@ -1465,6 +1340,7 @@
     },
     {
       "title": "Arbor Scientific Recalls Digital Timers and Calipers Due to Risk of Serious Injury or Death from Battery Ingestion; Violate Mandatory Standard for Consumer Products with Button Cell Batteries",
+      "firm": "Arbor Scientific",
       "product": "Arbor Scientific Digital Stopwatch Timers and Digital Calipers",
       "units": 2289,
       "unitsRaw": "About 2,289",
@@ -1479,6 +1355,7 @@
     },
     {
       "title": "Bashert Recalls Greaton, Treaton and Nutan Mattresses Due to Risk of Serious Injury or Death from Fire Hazard; Violate Mandatory Standard for Mattress Flammability",
+      "firm": "Bashert",
       "product": "Bashert’s Greaton, Treaton and Nutan Mattresses",
       "units": 135,
       "unitsRaw": "About 135",
@@ -1493,6 +1370,7 @@
     },
     {
       "title": "BAYUE-AC Recalls Roll-up Blinds Due to Risk of Serious Injury or Death from Strangulation and Entanglement Hazards; Violate Federal Regulations for Window Coverings",
+      "firm": "BAYUE-AC",
       "product": "Bayue Roll-up Bamboo Blinds",
       "units": 890,
       "unitsRaw": "About 890",
@@ -1507,6 +1385,7 @@
     },
     {
       "title": "Black & Decker Recalls Over One Million of Certain DEWALT 10” Circular Saw Blades Due to Risk of Serious Injury from Puncture and Laceration Hazards",
+      "firm": "Black & Decker",
       "product": "DEWALT DWA11060 and DWA11080 10” Circular Saw Blades",
       "units": 1132410,
       "unitsRaw": "About 1,132,410 (In addition, about 115,580 in Canada)",
@@ -1521,6 +1400,7 @@
     },
     {
       "title": "CLAM Outdoors Recalls Rechargeable Hand Warmers Due to Risk of Serious Injury or Death from Fire and Burn Hazards",
+      "firm": "CLAM Outdoors",
       "product": "CLAM Rechargeable Hand Warmers",
       "units": 3000,
       "unitsRaw": "About 3,000",
@@ -1535,6 +1415,7 @@
     },
     {
       "title": "CompoCloset Recalls Dry Flush Toilets and Adapter Kits Due to Risk of Serious Injury or Death from Fire Hazard",
+      "firm": "CompoCloset",
       "product": "S1 Dry Flush Sealing Toilets and S1 Adapter Kits",
       "units": 451,
       "unitsRaw": "About 451",
@@ -1549,6 +1430,7 @@
     },
     {
       "title": "Forney Recalls Pressure Washer Hoses Due to Risk of Serious Injury from Impact and Burn Hazards",
+      "firm": "Forney",
       "product": "Forney Pressure Washer Hose, Premium Grade, 3/8 inch x 50 ft hose",
       "units": 5252,
       "unitsRaw": "About 5,252 (In addition, about 14 were sold in Canada)",
@@ -1563,6 +1445,7 @@
     },
     {
       "title": "Guangdong Global Lihua Technology Group Recalls Anrli Youth All-Terrain Vehicles (ATVs) Due to Risk of Serious Injury or Death from Crash Hazard; Violate Mandatory Standard for ATVs",
+      "firm": "Guangdong Global Lihua Technology Group",
       "product": "Anrli Youth All-Terrain Vehicles (ATVs)",
       "units": 224,
       "unitsRaw": "About 224",
@@ -1577,6 +1460,7 @@
     },
     {
       "title": "iGarden Recalls Swim Jets Due to Entrapment and Drowning Hazards; Violate Virginia Graeme Baker Pool & Spa Safety Act\n",
+      "firm": "iGarden",
       "product": "iGarden P-Series Swim Jets",
       "units": 1789,
       "unitsRaw": "About 1,789",

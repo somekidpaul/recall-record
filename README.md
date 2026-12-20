@@ -6,8 +6,8 @@ A weekly visual record of US consumer product recalls, built from CPSC public-do
 
 ## The finding
 
-Nearly half of every US consumer product recall in 2026 so far names Amazon and
-no other major retailer. In 2015 it was about one in nineteen.
+Nearly half of every US consumer product recall over the last 12 months names
+Amazon and no other major retailer. In 2015 it was about one in nineteen.
 
 The obvious objection is that e-commerce simply grew. It does not hold. Online
 selling overall roughly doubled over the same period while Amazon quadrupled,
@@ -31,13 +31,12 @@ its face, not in a footnote.
 Verified before publishing:
 - The retailer field is populated on 99.4% to 100% of records every year since 2015.
 - The conclusion holds under three independent definitions of "sold online"
-  (growth of 1.7x to 2.0x, against Amazon's 4.1x).
+  (each roughly doubled since 2015, while Amazon quadrupled).
 - It is not an artifact of longer retailer descriptions. Descriptions got
-  *shorter* (median 127 to 85 characters), and holding length constant makes the
-  trend steeper, not weaker.
-- 2026 is a partial year, and the phrasing of the retailer field appears to have
-  changed around 2025. Amazon's series runs smooth through that window, but it
-  is disclosed rather than hidden.
+  *shorter*, and holding length constant makes the trend steeper, not weaker.
+- The yearly line is finished calendar years only. "Now" is always the last 12
+  months, so the figures do not reset every January. `scripts/figures.test.ts`
+  replays past Januaries as next year to keep it that way.
 
 ## Stack
 

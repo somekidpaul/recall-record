@@ -1,4 +1,4 @@
-import data from './data/recalls.json'
+import { isNow, points, tickName, type Point } from './series'
 import CountUp from './CountUp'
 
 /**
@@ -42,12 +42,13 @@ const MIN_PER_SIDE = 20
 
 type YearOrigin = {
   year: number
+  point: Point
   soleChina: number
   restChina: number
   gap: number
 }
 
-const rows: YearOrigin[] = data.series
+const rows: YearOrigin[] = points
   .filter(
     (s) =>
       s.origin &&
@@ -58,6 +59,7 @@ const rows: YearOrigin[] = data.series
   )
   .map((s) => ({
     year: s.year,
+    point: s,
     soleChina: s.origin.soleChina as number,
     restChina: s.origin.restChina as number,
     gap: Math.round(((s.origin.soleChina as number) - (s.origin.restChina as number)) * 10) / 10,
@@ -70,8 +72,11 @@ export default function OriginSplit() {
   const first = rows[0]
   const everyYearHigher = rows.every((r) => r.gap > 0)
   const smallest = rows.reduce((a, b) => (a.gap < b.gap ? a : b))
-  const latestSeries = data.series.find((s) => s.year === latest.year)!
-  const latestOrigin = latestSeries.origin
+  const latestOrigin = latest.point.origin
+  /* The heading is a claim about size, so it answers to the number under it. */
+  const howMany =
+    latest.soleChina >= 90 ? 'almost all' : latest.soleChina >= 60 ? 'mostly' : 'often'
+  const nameOf = (r: YearOrigin) => (isNow(r.point) ? 'the last 12 months' : String(r.year))
 
   return (
     <section className="border-t border-[var(--color-rule)] py-20">
@@ -82,12 +87,12 @@ export default function OriginSplit() {
       <p className="m-0 mb-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.1em] text-[var(--color-ink-faint)]">
         A second, separate pattern
       </p>
-      <h3 className="m-0 max-w-[26ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
+      <h2 className="m-0 max-w-[26ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
         {/* "Made somewhere else" never said else than WHAT, so the heading
             asked the reader to hold a comparison it had not made yet. It names
             the finding now. 95.6% is "almost all" without rounding up. */}
-        The ones only Amazon sold are almost all made in China.
-      </h3>
+        The ones only Amazon sold are {howMany} made in China.
+      </h2>
       <p className="mt-5 mb-10 measure text-[19px] leading-[1.6] text-[var(--color-ink-soft)]">
         {/* A BRIDGE, because this is a second finding and it used to land with
             no handoff from the first. A reader arriving here has just finished
@@ -95,7 +100,8 @@ export default function OriginSplit() {
             two, a new claim about manufacturing reads as a subject change
             rather than the same record answering a second question. */}
         The chart above is about who sold them. The record also says who made them, and it does
-        for {latestOrigin.soleN + latestOrigin.restN} of this year&rsquo;s {latestSeries.recalls} recalls.
+        for {latestOrigin.soleN + latestOrigin.restN} of the {latest.point.recalls} recalls in the last 12
+        months.
       </p>
 
       {/* THE ARITHMETIC, SPELLED OUT.
@@ -128,7 +134,7 @@ export default function OriginSplit() {
         />
         <Figure
           value={latest.restChina}
-          pile="Every other recall that year"
+          pile="Every other recall in those 12 months"
           n={latestOrigin.restN}
         />
       </div>
@@ -149,18 +155,17 @@ export default function OriginSplit() {
       <p className="mt-6 mb-0 measure text-[17px] leading-[1.65] text-[var(--color-ink-soft)]">
         {everyYearHigher ? (
           <>
-            That is a {latest.gap.toFixed(0)}-point difference, and it is not a {latest.year}{' '}
-            quirk. The Amazon-only pile has come out more Chinese-made{' '}
+            That is a {latest.gap.toFixed(0)}-point difference, and it goes back years. The Amazon-only pile has come out more Chinese-made{' '}
             <strong className="font-semibold text-[var(--color-ink)]">every year</strong> there
             are enough recalls to compare, back to {first.year}. The closest it ever got was{' '}
             <strong className="font-semibold text-[var(--color-ink)]">
               {smallest.gap.toFixed(0)} points
             </strong>
-            , in {smallest.year}.
+            , in {nameOf(smallest)}.
           </>
         ) : (
           <>
-            The gap runs in both directions across the {rows.length} years measured, so it is not a
+            The gap runs in both directions across the {rows.length} periods measured, so it is not a
             stable pattern and nothing here should be read as a trend.
           </>
         )}
@@ -197,23 +202,25 @@ export default function OriginSplit() {
             return (
               <li key={r.year} className="flex items-baseline gap-2 tabular-nums">
                 <span className="font-[family-name:var(--font-mono)] text-[12px] text-[var(--color-ink-faint)]">
-                  ’{String(r.year).slice(2)}
+                  {tickName(r)}
                 </span>
                 <span
                   className={`text-[17px] ${isSmallest ? 'font-semibold' : ''}`}
                   style={{ color: isSmallest ? 'var(--color-signal)' : 'var(--color-ink)' }}
                 >
-                  +{r.gap.toFixed(0)}
+                  {r.gap > 0 ? '+' : ''}
+                  {r.gap.toFixed(0)}
                 </span>
               </li>
             )
           })}
         </ul>
         <p className="m-0 mt-4 measure text-[15px] leading-[1.6] text-[var(--color-ink-faint)]">
-          Every number is positive, so in each year shown the Amazon-only group was more
-          Chinese-made than the rest. Only years with at least {MIN_PER_SIDE} recalls in each pile
-          are shown, so no figure rides on a handful of records. The lowest, {smallest.year}, is
-          marked.
+          {everyYearHigher
+            ? 'Every number is positive, so each time the Amazon-only group was more Chinese-made than the rest.'
+            : 'A negative number means the Amazon-only group was less Chinese-made than the rest.'}{' '}
+          Only years with at least {MIN_PER_SIDE} recalls in each pile are shown, so no figure
+          rides on a handful of records. The lowest, {nameOf(smallest)}, is marked.
         </p>
       </div>
 

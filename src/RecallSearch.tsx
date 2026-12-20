@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import data from './data/recalls.json'
 import { RecallRow, type RowView } from './RecallRow'
 import {
@@ -22,6 +22,9 @@ import {
 /** Rows of the default list shown before asking for the rest. */
 const DEFAULT_SHOWN = 5
 
+/** Search results per page. Hundreds of rows at once is slow on a phone. */
+const PAGE = 40
+
 const INDEX_URL = '/search-index.json'
 const IMAGES_URL = '/search-images.json'
 
@@ -35,12 +38,12 @@ const TIER: Record<Strength, { label: string; note: string; color: string }> = {
   },
   strong: {
     label: 'Named in the recall',
-    note: 'Your search appears in the recalled product’s own name.',
+    note: 'Your search matches the recalled product’s own name.',
     color: 'var(--color-signal)',
   },
   possible: {
     label: 'Mentioned in the notice',
-    note: 'Your search appears in the notice or the hazard, but not in the product name. These may be a different product.',
+    note: 'Your search is in the notice or the hazard, and not all of it is in the product name. These may be a different product.',
     color: 'var(--color-warn)',
   },
 }
@@ -59,8 +62,11 @@ export default function RecallSearch({
   autoFocus?: boolean
 }) {
   const [query, setQuery] = useState(
-    () => new URLSearchParams(location.search).get('q') ?? '',
+    /* Only where there is a field to show it in. On the essay a ?q= swapped the
+       biggest-recalls list for results with no way to clear them. */
+    () => (showField ? new URLSearchParams(location.search).get('q') ?? '' : ''),
   )
+  const [limit, setLimit] = useState(PAGE)
   const [prepared, setPrepared] = useState<Prepared[] | null>(null)
   const [images, setImages] = useState<string[] | null>(null)
   const [load, setLoad] = useState<Load>('idle')
@@ -74,45 +80,53 @@ export default function RecallSearch({
   const moreRef = useRef<HTMLButtonElement>(null)
   const uid = useId()
 
+  /* The guard is a ref and not the state. React runs a state updater twice in
+     development, and this one had the fetch inside it. */
+  const asked = useRef({ index: false, images: false })
+
   const ensureIndex = useCallback(() => {
-    setLoad((s) => {
-      if (s !== 'idle') return s
-      fetch(INDEX_URL)
-        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Index> })
-        .then((idx) => { setPrefix(idx.prefix); setPrepared(prepare(idx)); setLoad('ready') })
-        .catch(() => setLoad('error'))
-      return 'loading'
-    })
+    if (asked.current.index) return
+    asked.current.index = true
+    setLoad('loading')
+    fetch(INDEX_URL)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Index> })
+      .then((idx) => { setPrefix(idx.prefix); setPrepared(prepare(idx)); setLoad('ready') })
+      .catch(() => { asked.current.index = false; setLoad('error') })
   }, [])
 
   /* Photographs are a third of a megabyte and most searches never open a
      product, so they wait for the first one that does. */
   const ensureImages = useCallback(() => {
-    setImgLoad((s) => {
-      if (s !== 'idle') return s
-      fetch(IMAGES_URL)
-        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
-        .then((d: { prefix: string; i: string[] }) => {
-          setImgPrefix(d.prefix); setImages(d.i); setImgLoad('ready')
-        })
-        .catch(() => setImgLoad('error'))
-      return 'loading'
-    })
+    if (asked.current.images) return
+    asked.current.images = true
+    setImgLoad('loading')
+    fetch(IMAGES_URL)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
+      .then((d: { prefix: string; i: string[] }) => {
+        setImgPrefix(d.prefix); setImages(d.i); setImgLoad('ready')
+      })
+      /* Cleared, so opening another row tries again. */
+      .catch(() => { asked.current.images = false; setImgLoad('error') })
   }, [])
 
   useEffect(() => { if (query) { setExpanded(true); ensureIndex() } }, [query, ensureIndex])
 
   useEffect(() => {
+    if (!showField) return
     const url = new URL(location.href)
     if (query) url.searchParams.set('q', query)
     else url.searchParams.delete('q')
     history.replaceState(null, '', url)
-  }, [query])
+  }, [query, showField])
 
+  /* Typing stays ahead of the search. The field shows each letter at once and
+     the list follows when there is time. */
+  const settled = useDeferredValue(query)
   const results = useMemo(
-    () => (prepared ? search(prepared, query) : null),
-    [prepared, query],
+    () => (prepared ? search(prepared, settled, limit) : null),
+    [prepared, settled, limit],
   )
+  const ask = (next: string) => { setQuery(next); setLimit(PAGE) }
 
   const searching = query.trim().length > 1
   /* results.total, NOT results.hits.length. `hits` is capped at 40 for
@@ -128,7 +142,9 @@ export default function RecallSearch({
      the whole corpus for every one of up to 40 rendered rows. */
   const toView = useCallback(
     (hit: Hit): RowView => ({
-      key: hit.row.u || String(hit.i),
+      /* Position, not the address. Four pairs of recalls share a CPSC page, and
+         opening one opened both. */
+      key: `n${hit.i}`,
       date: hit.row.y,
       product: hit.row.n || titleFromUrl(hit.row.u),
       hazard: hit.row.h,
@@ -151,7 +167,7 @@ export default function RecallSearch({
   const highlight = useCallback(
     (text: string) => (
       <>
-        {segments(text, query).map((s, i) =>
+        {segments(text, settled).map((s, i) =>
           s.hit ? (
             <mark key={i} className="bg-transparent font-semibold text-[var(--color-signal)]">{s.s}</mark>
           ) : (
@@ -160,7 +176,7 @@ export default function RecallSearch({
         )}
       </>
     ),
-    [query],
+    [settled],
   )
 
   const toggle = (key: string) => {
@@ -233,7 +249,7 @@ export default function RecallSearch({
           value={query}
           autoFocus={autoFocus}
           onFocus={() => { setExpanded(true); ensureIndex() }}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => ask(e.target.value)}
           placeholder={expanded ? 'Graco stroller, button battery, space heater' : 'Search every recall since 1973'}
           autoComplete="off"
           className="w-full bg-transparent text-[17px] text-[var(--color-ink)] outline-none placeholder:text-[var(--color-ink-faint)] sm:text-[19px]"
@@ -241,7 +257,7 @@ export default function RecallSearch({
         {query && (
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); setQuery(''); inputRef.current?.focus() }}
+            onClick={(e) => { e.stopPropagation(); ask(''); inputRef.current?.focus() }}
             className="shrink-0 rounded-full px-3 py-1 text-[14px] text-[var(--color-ink-faint)] hover:text-[var(--color-ink)]"
           >
             Clear
@@ -255,7 +271,7 @@ export default function RecallSearch({
         {searching && results
           ? total === 0
             ? `No recalls match ${query}`
-            : `${total} recalls match ${query}`
+            : `${total} ${total === 1 ? 'recall matches' : 'recalls match'} ${query}`
           : ''}
       </p>
 
@@ -266,7 +282,7 @@ export default function RecallSearch({
       {load === 'error' && (
         <p className="py-14 text-[17px] text-[var(--color-ink)]">
           The index did not load.{' '}
-          <button type="button" onClick={() => { setLoad('idle'); ensureIndex() }} className="underline decoration-[var(--color-signal)] decoration-2 underline-offset-4">
+          <button type="button" onClick={ensureIndex} className="underline decoration-[var(--color-signal)] decoration-2 underline-offset-4">
             Try again
           </button>
           , or search directly at{' '}
@@ -294,7 +310,6 @@ export default function RecallSearch({
                 open={open === r.key}
                 onToggle={() => toggle(r.key)}
                 panelId={`p${uid}-${r.key}`}
-                imagesReady={images !== null}
               />
             ))}
           </ol>
@@ -308,7 +323,6 @@ export default function RecallSearch({
                     open={open === r.key}
                     onToggle={() => toggle(r.key)}
                     panelId={`p${uid}-${r.key}`}
-                    imagesReady={images !== null}
                   />
                 ))}
               </ol>
@@ -357,9 +371,9 @@ export default function RecallSearch({
               <div key={g} className="mt-10">
                 <div className="flex items-baseline gap-3 border-b border-[var(--color-rule)] pb-3">
                   <span aria-hidden className="inline-block size-2.5 shrink-0 rounded-full" style={{ background: TIER[g].color }} />
-                  <h3 className="m-0 font-[family-name:var(--font-display)] text-[20px] font-normal tracking-tight text-[var(--color-ink)]">
+                  <h2 className="m-0 font-[family-name:var(--font-display)] text-[20px] font-normal tracking-tight text-[var(--color-ink)]">
                     {TIER[g].label}
-                  </h3>
+                  </h2>
                   <span className="ml-auto font-[family-name:var(--font-mono)] text-[13px] text-[var(--color-ink-faint)] tabular-nums">
                     {counts?.[g]}
                   </span>
@@ -377,7 +391,7 @@ export default function RecallSearch({
                         open={open === v.key}
                         onToggle={() => toggle(v.key)}
                         panelId={`p${uid}-${v.key}`}
-                        imagesReady={images !== null}
+                        photos={imgLoad}
                         highlight={highlight}
                       />
                     )
@@ -386,6 +400,17 @@ export default function RecallSearch({
               </div>
             )
           })}
+          {/* Every match is reachable. The list used to stop at 40 with nothing to
+              press, so a search for "crib" found 206 recalls and hid 166 of them. */}
+          {truncated && (
+            <button
+              type="button"
+              onClick={() => setLimit((n) => n + PAGE)}
+              className="no-print mt-8 rounded-full border border-[var(--color-rule)] px-5 py-2.5 text-[15px] text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-ink-faint)] hover:text-[var(--color-ink)]"
+            >
+              Show {Math.min(PAGE, total - shown)} more of {total}
+            </button>
+          )}
           <Caveat />
         </section>
       )}
@@ -397,7 +422,7 @@ export default function RecallSearch({
           open={open}
           onToggle={toggle}
           uid={uid}
-          imagesReady={images !== null}
+          photos={imgLoad}
           highlight={highlight}
         />
       )}
@@ -417,21 +442,21 @@ export default function RecallSearch({
  * somewhere to go next. It is deliberately the largest type on the page.
  */
 function NothingFound({
-  query, related, open, onToggle, uid, imagesReady, highlight,
+  query, related, open, onToggle, uid, photos, highlight,
 }: {
   query: string
   related: RowView[]
   open: string | null
   onToggle: (k: string) => void
   uid: string
-  imagesReady: boolean
+  photos: Load
   highlight: (t: string) => React.ReactNode
 }) {
   return (
     <section className="pt-10">
-      <h3 className="m-0 max-w-[24ch] font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.4vw,2.4rem)] font-normal leading-[1.24] tracking-[-0.015em] sm:leading-[1.16]">
+      <h2 className="m-0 max-w-[24ch] font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.4vw,2.4rem)] font-normal leading-[1.24] tracking-[-0.015em] sm:leading-[1.16]">
         No federal recall matches “{query}”.
-      </h3>
+      </h2>
       <p className="mt-6 mb-0 max-w-[62ch] text-[21px] leading-[1.5] text-[var(--color-ink)]">
         That is not the same as <strong className="font-semibold">“this product is safe.”</strong>
       </p>
@@ -442,9 +467,9 @@ function NothingFound({
 
       <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
         <div>
-          <h4 className="m-0 font-[family-name:var(--font-display)] text-[19px] font-normal tracking-tight text-[var(--color-ink)]">
+          <h3 className="m-0 font-[family-name:var(--font-display)] text-[19px] font-normal tracking-tight text-[var(--color-ink)]">
             What this cannot see
-          </h4>
+          </h3>
           <ul className="m-0 mt-4 list-none p-0 text-[16px] leading-[1.6] text-[var(--color-ink-soft)]">
             <li className="border-b border-dotted border-[var(--color-rule)] py-3">
               Products recalled under a different name than the one you typed
@@ -460,9 +485,9 @@ function NothingFound({
           </ul>
         </div>
         <div>
-          <h4 className="m-0 font-[family-name:var(--font-display)] text-[19px] font-normal tracking-tight text-[var(--color-ink)]">
+          <h3 className="m-0 font-[family-name:var(--font-display)] text-[19px] font-normal tracking-tight text-[var(--color-ink)]">
             Worth doing next
-          </h4>
+          </h3>
           <ul className="m-0 mt-4 list-none p-0 text-[16px] leading-[1.6] text-[var(--color-ink-soft)]">
             <li className="border-b border-dotted border-[var(--color-rule)] py-3">
               Try the brand on its own, or the product type on its own
@@ -489,9 +514,9 @@ function NothingFound({
         <div className="mt-16">
           <div className="flex items-baseline gap-3 border-b border-[var(--color-rule)] pb-3">
             <span aria-hidden className="inline-block size-2.5 shrink-0 rounded-full" style={{ background: 'var(--color-warn)' }} />
-            <h4 className="m-0 font-[family-name:var(--font-display)] text-[20px] font-normal tracking-tight">
+            <h3 className="m-0 font-[family-name:var(--font-display)] text-[20px] font-normal tracking-tight">
               Related notices
-            </h4>
+            </h3>
           </div>
           <p className="m-0 mt-3 max-w-[72ch] text-[15px] leading-[1.6] text-[var(--color-ink-faint)]">
             Nothing matched everything you typed. These match part of it, and are almost certainly
@@ -505,7 +530,7 @@ function NothingFound({
                 open={open === r.key}
                 onToggle={() => onToggle(r.key)}
                 panelId={`p${uid}-${r.key}`}
-                imagesReady={imagesReady}
+                photos={photos}
                 highlight={highlight}
               />
             ))}

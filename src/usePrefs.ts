@@ -28,13 +28,14 @@ export function useTheme() {
   const theme = useSyncExternalStore(subscribe, readTheme, () => 'system' as Theme)
 
   const setTheme = useCallback((next: Theme) => {
-    if (next === 'system') {
-      root().removeAttribute('data-theme')
-      localStorage.removeItem('rr-theme')
-    } else {
-      root().setAttribute('data-theme', next)
-      localStorage.setItem('rr-theme', next)
-    }
+    if (next === 'system') root().removeAttribute('data-theme')
+    else root().setAttribute('data-theme', next)
+    /* With site data blocked, touching storage throws. The theme should still
+       change. It just will not be remembered. */
+    try {
+      if (next === 'system') localStorage.removeItem('rr-theme')
+      else localStorage.setItem('rr-theme', next)
+    } catch { /* not remembered */ }
     emit()
   }, [])
 

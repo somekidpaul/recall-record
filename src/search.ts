@@ -103,10 +103,90 @@ export function prepare(index: Index): Prepared[] {
   return index.rows.map((row, i) => ({
     row,
     i,
-    name: norm(row.n),
-    rest: norm(`${titleFromUrl(row.u)} ${row.h}`),
+    name: ` ${norm(row.n)} `,
+    rest: ` ${norm(`${titleFromUrl(row.u)} ${row.h}`)} `,
     upc: row.c ?? '',
   }))
+}
+
+/**
+ * WHAT COUNTS AS THE SAME WORD, because a shopper and a press office do not
+ * spell alike and a miss here reads as "this was never recalled".
+ *
+ * Measured on the 10,144 notices before this existed: "powerbank" found 1 and
+ * "power bank" 36. "strollers" found 104 and "stroller" 121. "e-bike" found 169,
+ * nearly all of them ordinary bicycles, because the "e" was matched as a letter
+ * and every notice has one.
+ *
+ * So each word is looked for as typed, with its plural or singular, and split or
+ * joined at one space. A one or two letter word has to be a whole word, unless
+ * it is the last one, which may still be half typed.
+ *
+ * Needles are matched against text padded with spaces, so a leading space means
+ * "at the start of a word".
+ */
+export type Query = { words: string[][]; pairs: Array<{ at: number; needles: string[] }> }
+
+/** The other ways one word might be written: "batteries" and "battery". */
+function otherForms(word: string): string[] {
+  if (word.length < 4) return []
+  if (/[^aeiou]ies$/.test(word)) return [`${word.slice(0, -3)}y`]
+  if (/(?:ss|sh|ch|x|z)es$/.test(word)) return [word.slice(0, -2)]
+  if (/[^aeious]y$/.test(word)) return [`${word.slice(0, -1)}ies`]
+  if (/[^sui]s$/.test(word)) return [word.slice(0, -1)]
+  return []
+}
+
+/**
+ * Where CPSC's word is a different word. Short on purpose: each one is a pair
+ * somebody would call the same object, checked against the notices. It is not a
+ * thesaurus, because a loose match here is a wrong answer about safety.
+ */
+const SAME_THING: Record<string, string[]> = {
+  ebike: ['electric bike', 'electric bicycle'],
+  fridge: ['refrigerator'],
+  hoverboard: ['self balancing scooter'],
+}
+
+/** "powerbank" as "power bank". The second half keeps three letters or more. */
+function splits(word: string): string[] {
+  if (word.length < 5) return []
+  return Array.from({ length: word.length - 3 }, (_, i) => `${word.slice(0, i + 1)} ${word.slice(i + 1)}`)
+}
+
+/** Nobody types twelve words into this. A link can, and each one is a full scan. */
+const MAX_WORDS = 12
+
+export function compile(rawQuery: string): Query {
+  const typed = norm(rawQuery).split(' ').filter(Boolean).slice(0, MAX_WORDS)
+  const words = typed.map((word, i) => {
+    const asTyped = word.length > 2 ? word : i === typed.length - 1 ? ` ${word}` : ` ${word} `
+    const forms = [word, ...otherForms(word)]
+    return [
+      asTyped,
+      /* A short singular has to be a whole word, or "lens" finds Lenovo. */
+      ...forms.slice(1).map((f) => (f.length > 4 ? f : ` ${f} `)),
+      ...forms.flatMap(splits).map((f) => ` ${f}`),
+      ...forms.flatMap((f) => SAME_THING[f] ?? []).map((f) => ` ${f}`),
+    ]
+  })
+  const pairs = typed.slice(1).flatMap((word, at) => {
+    const joined = typed[at] + word
+    if (joined.length < 4) return []
+    const forms = [joined, ...otherForms(joined)]
+    return [{ at, needles: [...forms, ...forms.flatMap((f) => SAME_THING[f] ?? [])].map((f) => ` ${f}`) }]
+  })
+  return { words, pairs }
+}
+
+/** Which of the query's words this text answers, one true or false per word. */
+function answered(q: Query, text: string): boolean[] {
+  const found = q.words.map((needles) => needles.some((n) => text.includes(n)))
+  for (const { at, needles } of q.pairs) {
+    if (found[at] && found[at + 1]) continue
+    if (needles.some((n) => text.includes(n))) found[at] = found[at + 1] = true
+  }
+  return found
 }
 
 /** A digit run long enough to be a real barcode rather than a model number. */
@@ -117,7 +197,7 @@ export function search(prepared: Prepared[], rawQuery: string, limit = 40): Resu
   const empty: Results = { query, hits: [], total: 0, related: [], counts: { exact: 0, strong: 0, possible: 0 } }
   if (query.length < 2) return empty
 
-  const terms = query.split(' ').filter(Boolean)
+  const compiled = compile(rawQuery)
   const hits: Hit[] = []
 
   // A barcode is the only identifier that can confirm the exact item, so it is
@@ -138,13 +218,14 @@ export function search(prepared: Prepared[], rawQuery: string, limit = 40): Resu
   }
 
   for (const p of prepared) {
-    const inName = terms.every((t) => p.name.includes(t))
-    if (inName) {
+    const inName = answered(compiled, p.name)
+    if (inName.every(Boolean)) {
       hits.push({ row: p.row, strength: 'strong', i: p.i })
       continue
     }
     // Every term present, but spread across the notice rather than the name.
-    if (terms.every((t) => p.name.includes(t) || p.rest.includes(t))) {
+    const inRest = answered(compiled, p.rest)
+    if (inName.every((yes, i) => yes || inRest[i])) {
       hits.push({ row: p.row, strength: 'possible', i: p.i })
     }
   }
@@ -162,11 +243,11 @@ export function search(prepared: Prepared[], rawQuery: string, limit = 40): Resu
    * more useful one.
    */
   let related: Hit[] = []
-  if (!hits.length && terms.length > 1) {
+  if (!hits.length && compiled.words.length > 1) {
+    const long = query.split(' ').map((w) => w.length > 2)
     for (const p of prepared) {
-      if (terms.some((t) => t.length > 2 && (p.name.includes(t) || p.rest.includes(t)))) {
-        related.push({ row: p.row, strength: 'possible', i: p.i })
-      }
+      const some = answered(compiled, `${p.name}${p.rest}`)
+      if (some.some((yes, i) => yes && long[i])) related.push({ row: p.row, strength: 'possible', i: p.i })
     }
     related = related.slice(0, 12)
   }
@@ -182,14 +263,28 @@ function tally(hits: Hit[]): Record<Strength, number> {
   return c
 }
 
-/** Case-insensitive term highlighting, returned as segments so React can style them. */
+/**
+ * Case-insensitive highlighting, returned as segments so React can style them.
+ *
+ * Built from the same needles the search used. Highlighting only what was typed
+ * would list a "power bank" for "powerbank" and mark nothing on it, which looks
+ * like a wrong result.
+ */
 export function segments(text: string, query: string): Array<{ s: string; hit: boolean }> {
-  const terms = norm(query).split(' ').filter((t) => t.length > 1)
-  if (!terms.length) return [{ s: text, hit: false }]
-  const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const re = new RegExp(`(${escaped.join('|')})`, 'ig')
+  const { words, pairs } = compile(query)
+  const needles = [...pairs.flatMap((p) => p.needles), ...words.flat()]
+  if (!needles.length) return [{ s: text, hit: false }]
+  const patterns = [...new Set(needles)]
+    .sort((a, b) => b.length - a.length)
+    /* norm() leaves only letters, digits and spaces, so there is nothing here to
+       escape. A space stands for whatever punctuation the original text had. */
+    .map((n) =>
+      (n.startsWith(' ') ? '(?<![a-z0-9])' : '') +
+      n.trim().replace(/ /g, '[^a-z0-9]+') +
+      (n.endsWith(' ') ? '(?![a-z0-9])' : ''),
+    )
   return text
-    .split(re)
-    .filter((s) => s !== '')
-    .map((s) => ({ s, hit: terms.includes(s.toLowerCase()) }))
+    .split(new RegExp(`(${patterns.join('|')})`, 'gi'))
+    .map((s, i) => ({ s, hit: i % 2 === 1 }))
+    .filter(({ s }) => s !== '')
 }

@@ -166,6 +166,15 @@ for (const r of ROUTES) {
      build-data.mjs regenerates it from the series every week, so it keeps
      naming the figures the card actually shows. */
 
+  /* Each page's own summary for a reader without scripts, not the essay's. */
+  out = sub(
+    out,
+    /(<noscript data-summary>)[\s\S]*?(<\/noscript>)/,
+    `$1<h1>${esc(r.ogTitle)}</h1><p>${esc(r.description)}</p>$2`,
+    'noscript summary',
+    r.path,
+  )
+
   /* og:type stays "article" on the essay and becomes "website" on the two
      utility pages, which is what they are. */
   out = out.replace(

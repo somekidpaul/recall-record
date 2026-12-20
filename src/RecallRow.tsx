@@ -28,6 +28,8 @@ const HOUSEHOLD_FLOOR = Math.round(US_HOUSEHOLDS / 1000)
 export type RowView = {
   key: string
   date: string
+  /** The company recalling it. The lists carry it, search results do not. */
+  firm?: string
   product: string
   hazard: string
   url?: string
@@ -50,7 +52,7 @@ export function RecallRow({
   open,
   onToggle,
   panelId,
-  imagesReady = true,
+  photos = 'ready',
   highlight,
 }: {
   row: RowView
@@ -58,14 +60,16 @@ export function RecallRow({
   onToggle: () => void
   panelId: string
   /**
-   * Whether the photograph list has arrived yet.
+   * Where the photograph list has got to.
    *
    * Without this the row could not tell "CPSC never published a photograph"
    * apart from "the file has not downloaded", and it asserted the first, which
    * is a claim about the federal record rather than about a pending fetch.
-   * The biggest-recalls list passes true because its images ship with the page.
+   * 'error' is its own state for the same reason: a failed download used to say
+   * "Loading the photograph…" for as long as the page was open.
+   * Ready by default, because the fixed lists ship their images with the page.
    */
-  imagesReady?: boolean
+  photos?: 'idle' | 'loading' | 'ready' | 'error'
   /** Wraps matched query terms, so a search result shows why it matched. */
   highlight?: (text: string) => React.ReactNode
 }) {
@@ -96,6 +100,14 @@ export function RecallRow({
                 </span>
               </>
             )}
+            {row.firm && (
+              /* Its own line on a phone, where the three together wrapped in the
+                 middle of the unit count. */
+              <span className="block sm:inline">
+                <span className="mx-2 hidden opacity-50 sm:inline">/</span>
+                {row.firm}
+              </span>
+            )}
           </p>
           <p className="m-0 mt-1.5 truncate text-[18px] leading-snug text-[var(--color-ink)]">
             {mark(row.product)}
@@ -121,6 +133,7 @@ export function RecallRow({
             className="rounded-full border border-[var(--color-rule)] px-4 py-2 text-[14px] whitespace-nowrap text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-ink-faint)] hover:text-[var(--color-ink)]"
           >
             {open ? 'Hide recall' : 'View recall'}
+            <span className="sr-only">: {row.product}</span>
           </button>
           {row.url && (
             /* Opens in a new tab, and says so. Forcing a tab normally takes the
@@ -132,10 +145,10 @@ export function RecallRow({
               href={row.url}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Read the CPSC notice for ${row.product}, opens in a new tab`}
               className="flex items-center gap-2 rounded-full border border-[var(--color-rule)] px-4 py-2 text-[14px] whitespace-nowrap text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-ink-faint)] hover:text-[var(--color-ink)]"
             >
               Read the notice
+              <span className="sr-only">for {row.product}, opens in a new tab</span>
               <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden className="shrink-0 opacity-70">
                 <path d="M5.5 2.5H2.5v9h9v-3M8.5 2.5h3v3M11.5 2.5L6 8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -174,9 +187,11 @@ export function RecallRow({
               />
             ) : (
               <p className="m-0 grid min-h-[120px] place-items-center rounded-xl border border-dashed border-[var(--color-rule)] p-4 text-center text-[14px] leading-snug text-[var(--color-ink-faint)]">
-                {imagesReady
+                {photos === 'ready'
                   ? 'CPSC published no photograph with this notice.'
-                  : 'Loading the photograph…'}
+                  : photos === 'error'
+                    ? 'The photograph did not load. It is in the notice.'
+                    : 'Loading the photograph…'}
               </p>
             )}
 

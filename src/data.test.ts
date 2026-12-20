@@ -23,9 +23,10 @@
  * to prevent.
  */
 import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import data from './data/recalls.json'
+import { now, pace, paceWords, points } from './series'
 
 const RAW_PATH = join(process.cwd(), 'data', 'cpsc-recalls.json')
 const hasRaw = existsSync(RAW_PATH)
@@ -66,6 +67,8 @@ type RawRecall = {
   ProductUPCs?: unknown[]
   Products?: Array<{ Name?: string; NumberOfUnits?: string }>
   Images?: Array<{ URL?: string }>
+  Remedies?: Array<{ Name?: string }>
+  RemedyOptions?: unknown[]
 }
 
 const raw: RawRecall[] = hasRaw ? JSON.parse(readFileSync(RAW_PATH, 'utf8')) : []
@@ -73,9 +76,26 @@ const yearOf = (r: RawRecall) => (r.RecallDate ? Number(r.RecallDate.slice(0, 4)
 const retailerText = (r: RawRecall) =>
   (r.Retailers ?? []).map((x) => x?.Name ?? '').join(' ').trim()
 
+/**
+ * Every row the page prints a share from: the finished years and the last 12
+ * months, each with the recalls behind it picked out of the feed again here.
+ *
+ * The 12 month figure is the headline, so it gets every check a year gets. It is
+ * picked by its own printed dates, which means a wrong date fails as well.
+ */
+const rows = points.map((s) => ({
+  s,
+  name: s === now ? 'last 12 months' : `year ${s.year}`,
+  from: () =>
+    raw.filter((r) => {
+      const d = (r.RecallDate ?? '').slice(0, 10)
+      return s === now ? d >= now.from && d <= now.to : yearOf(r) === s.year
+    }),
+}))
+
 describe('published figures: internal consistency', () => {
   it('every percentage sits between 0 and 100', () => {
-    for (const s of data.series) {
+    for (const s of points) {
       for (const [k, v] of Object.entries(s.retailers)) {
         expect(v === null || (v >= 0 && v <= 100), `${s.year} ${k} = ${v}`).toBe(true)
       }
@@ -93,7 +113,7 @@ describe('published figures: internal consistency', () => {
   it('the headline percentage equals its own numerator over its own denominator', () => {
     /* The largest type on the page is amazonOnly, printed beside "185 of 373".
        If those three ever disagree, the page is arguing with itself. */
-    for (const s of data.series) {
+    for (const s of points) {
       if (s.amazonOnly == null || s.amazonOnlyCount == null) continue
       const recomputed = Math.round((s.amazonOnlyCount / s.recalls) * 1000) / 10
       expect(Math.abs(recomputed - s.amazonOnly), `${s.year}: ${s.amazonOnlyCount}/${s.recalls}`)
@@ -104,7 +124,7 @@ describe('published figures: internal consistency', () => {
   it('the sole-retailer share never exceeds the named share', () => {
     /* "Only Amazon named" is a strict subset of "Amazon named". If this ever
        inverts, the chart's two states are measuring different populations. */
-    for (const s of data.series) {
+    for (const s of points) {
       if (s.amazonOnly == null || s.retailers.amazon == null) continue
       expect(s.amazonOnly, `${s.year}`).toBeLessThanOrEqual(s.retailers.amazon)
     }
@@ -119,7 +139,7 @@ describe('published figures: internal consistency', () => {
   })
 
   it('recall counts are positive integers', () => {
-    for (const s of data.series) {
+    for (const s of points) {
       expect(Number.isInteger(s.recalls)).toBe(true)
       expect(s.recalls).toBeGreaterThan(0)
     }
@@ -139,7 +159,11 @@ describe('published figures: internal consistency', () => {
   })
 
   it('the newest item in "most recent" IS the newest recall on the site', () => {
-    expect(data.recent[0].date).toBe(data.newestRecallDate)
+    /* Newest one fit to show, so the day CPSC posts only unfinished notices does
+       not stop the site updating. Three weeks is the longest ordinary gap. */
+    const behind = (Date.parse(data.newestRecallDate) - Date.parse(data.recent[0].date)) / 864e5
+    expect(behind).toBeGreaterThanOrEqual(0)
+    expect(behind).toBeLessThanOrEqual(21)
   })
 
   it('"biggest" is sorted by units, largest first', () => {
@@ -156,10 +180,20 @@ describe('published figures: internal consistency', () => {
     }
   })
 
-  it('the partial-year note describes the year the chart actually ends on', () => {
-    expect(data.partialYear.year).toBe(data.series.at(-1)!.year)
-    expect(data.partialYear.throughDate).toBe(data.newestRecallDate)
-    expect(data.partialYear.monthsElapsed).toBe(Number(data.newestRecallDate.slice(5, 7)))
+  it('the last 12 months really are 12 months, ending on the newest recall', () => {
+    expect(now.to).toBe(data.newestRecallDate)
+    const days = (Date.parse(now.to) - Date.parse(now.from)) / 864e5 + 1
+    expect(days).toBeGreaterThanOrEqual(365)
+    expect(days).toBeLessThanOrEqual(366)
+    expect(now.year).toBe(data.series.at(-1)!.year + 1)
+  })
+
+  it('the four three-month pieces add back up to the 12 months', () => {
+    /* /method prints all four beside the headline figure. */
+    const total = (k: 'recalls' | 'amazonOnlyCount') => pace.quarters.reduce((n, q) => n + q[k], 0)
+    expect(pace.quarters.length).toBe(4)
+    expect(total('recalls')).toBe(now.recalls)
+    expect(total('amazonOnlyCount')).toBe(now.amazonOnlyCount)
   })
 
   it('the window context agrees with the chart it justifies', () => {
@@ -169,30 +203,55 @@ describe('published figures: internal consistency', () => {
   })
 })
 
-describe('the household comparison only appears where it means something', () => {
-  const US_HOUSEHOLDS = 132_216_000
-  const FLOOR = Math.round(US_HOUSEHOLDS / 1000)
+/**
+ * THE LAST YEAR IN THE SERIES IS NOT "NOW", and nothing may read it that way.
+ *
+ * Nine places did, each on its own. Two tests here also insisted that a year's
+ * ten biggest recalls each cover one household in a thousand, which a new year
+ * cannot do: replaying 2019 to 2026, the weekly rebuild would have failed for 9
+ * to 33 weeks of every year. RecallRow already leaves that line out for a small
+ * recall, so there was nothing for them to protect, and they are gone.
+ *
+ * This reads the source because the mistake is a habit of code. No figure can
+ * show it until January.
+ */
+describe('nothing treats the newest calendar year as the present', () => {
+  const read = (dir: string) =>
+    readdirSync(join(process.cwd(), dir))
+      .filter((f) => /\.(tsx?|mjs)$/.test(f) && !f.includes('.test.'))
+      .map((f) => ({
+        file: `${dir}/${f}`,
+        // Comments out, so a note about the old mistake does not count as making it.
+        text: readFileSync(join(process.cwd(), dir, f), 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/^\s*\/\/.*$/gm, ''),
+      }))
 
-  it('every recall on the biggest list clears the floor', () => {
-    /* The line was written for this list and lands here: 1 in 75 through 1 in
-       371. If a year ever produces ten small "biggest" recalls, the line would
-       silently vanish from the essay, which is worth knowing about. */
-    for (const r of data.biggest) {
-      expect(r.units, `${r.date} ${r.product.slice(0, 30)}`).toBeGreaterThanOrEqual(FLOOR)
-    }
+  it('no page or script takes the last item of the yearly series', () => {
+    const files = [...read('src'), ...read('scripts')]
+    expect(files.length).toBeGreaterThan(15) // the scan is reading something
+    const bad = files.filter(({ text }) => /series\s*\.\s*at\(\s*-1|series\[[^\]]*length/.test(text))
+    expect(bad.map((f) => f.file)).toEqual([])
   })
 
-  it('the ratio stays inside a range a reader can picture', () => {
-    for (const r of data.biggest) {
-      expect(Math.round(US_HOUSEHOLDS / r.units)).toBeLessThanOrEqual(1000)
-    }
+  it('no page or script keeps its own copy of the headline words', () => {
+    const bad = [...read('src'), ...read('scripts')]
+      .filter(({ file }) => file !== 'scripts/headline.mjs')
+      .filter(({ text }) => /['"`]Nearly half/.test(text))
+    expect(bad.map((f) => f.file)).toEqual([])
+  })
+
+  it('the pace sentence follows the numbers in every direction', () => {
+    expect(paceWords(31, 44.4, 46)).toContain('slowed')
+    expect(paceWords(31, 44.4, 43)).toContain('come down')
+    expect(paceWords(44, 46, 46.5)).toContain('levelled off')
+    expect(paceWords(20, 25, 31)).toContain('still climbing')
   })
 })
 
 describe('the share card agrees with the page', () => {
   const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8')
   const alt = (html.match(/og:image:alt" content="([^"]*)"/) || [])[1] ?? ''
-  const last = data.series.at(-1)!
 
   it('og:image:alt quotes the headline measure, not the other one', () => {
     /* The card drew and printed `retailers.amazon` under a headline reading
@@ -200,20 +259,29 @@ describe('the share card agrees with the page', () => {
        claim about 49.6%. Whatever else changes, the number on the social card
        has to be the number the page argues. */
     expect(alt.length).toBeGreaterThan(0)
-    expect(alt, 'alt text should carry the sole-retailer figure').toContain(`${last.amazonOnly}%`)
+    expect(alt, 'alt text should carry the sole-retailer figure').toContain(`to ${now.amazonOnly}% over`)
+  })
+
+  it('the tab, the search snippet and every link preview use the page headline', () => {
+    const { quantity, ratio } = data.headline
+    expect((html.match(/<title>([^<]*)/) || [])[1]).toContain(quantity.toLowerCase())
+    expect((html.match(/og:title" content="([^"]*)"/) || [])[1]).toContain(quantity)
+    expect((html.match(/twitter:title" content="([^"]*)"/) || [])[1]).toContain(quantity)
+    expect((html.match(/name="description"\s+content="([^"]*)"/) || [])[1]).toContain(quantity)
+    expect((html.match(/og:description"\s+content="([^"]*)"/) || [])[1]).toContain(ratio)
   })
 
   it('og:image:alt does not quote the named-at-all figure', () => {
-    if (last.retailers.amazon === last.amazonOnly) return // nothing to distinguish
+    if (now.retailers.amazon === now.amazonOnly) return // nothing to distinguish
     expect(
-      alt.includes(`${last.retailers.amazon}%`),
-      `alt text still contains ${last.retailers.amazon}%, the measure the headline does NOT use`,
+      alt.includes(`${now.retailers.amazon}%`),
+      `alt text still contains ${now.retailers.amazon}%, the measure the headline does NOT use`,
     ).toBe(false)
   })
 })
 
 describe('the origin split (second finding)', () => {
-  const years = data.series.filter((s) => s.origin && s.origin.soleChina != null)
+  const years = points.filter((s) => s.origin && s.origin.soleChina != null)
 
   it('every year carries a coverage figure alongside its shares', () => {
     /* A share with no denominator is the thing this page exists to argue
@@ -296,19 +364,16 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
   })
 
   it('every year on the chart has the recall count the feed has', () => {
-    for (const s of data.series) {
-      const actual = raw.filter((r) => yearOf(r) === s.year).length
-      expect(actual, `year ${s.year}`).toBe(s.recalls)
-    }
+    for (const { s, name, from } of rows) expect(from().length, name).toBe(s.recalls)
   })
 
   it('the Amazon-named share matches a fresh count from the feed', () => {
-    for (const s of data.series) {
+    for (const { s, name, from } of rows) {
       if (s.retailers.amazon == null) continue
-      const inYear = raw.filter((r) => yearOf(r) === s.year)
+      const inYear = from()
       const named = inYear.filter((r) => /amazon/i.test(retailerText(r))).length
       const pct = Math.round((named / inYear.length) * 1000) / 10
-      expect(Math.abs(pct - s.retailers.amazon), `year ${s.year}`).toBeLessThanOrEqual(0.06)
+      expect(Math.abs(pct - s.retailers.amazon), name).toBeLessThanOrEqual(0.06)
     }
   })
 
@@ -353,15 +418,15 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
     /* Hyphens stripped on the haystack, the same normalisation the build does,
        so the Walmart line still sees the older "Wal-Mart" spelling. */
     const hyphens = /[-‐-―]/g
-    for (const s of data.series) {
-      const inYear = raw.filter((r) => yearOf(r) === s.year)
+    for (const { s, name, from } of rows) {
+      const inYear = from()
       if (!inYear.length) continue
       for (const [key, re] of Object.entries(RETAILER_PATTERNS)) {
         const published = s.retailers[key as keyof typeof s.retailers]
         if (published == null) continue
         const named = inYear.filter((r) => re.test(retailerText(r).replace(hyphens, ''))).length
         const pct = Math.round((named / inYear.length) * 1000) / 10
-        expect(Math.abs(pct - published), `${s.year} ${key}: feed says ${pct}, page says ${published}`).toBeLessThanOrEqual(0.06)
+        expect(Math.abs(pct - published), `${name} ${key}: feed says ${pct}, page says ${published}`).toBeLessThanOrEqual(0.06)
       }
     }
   })
@@ -420,9 +485,9 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
     // Every one of these must be excluded from the sole count. Verify by year:
     // the sole count can never exceed (recalls naming Amazon) minus (those that
     // also name a core chain).
-    for (const s of data.series) {
+    for (const { s, name, from } of rows) {
       if (s.amazonOnlyCount == null) continue
-      const inYear = raw.filter((r) => yearOf(r) === s.year)
+      const inYear = from()
       const namesAmazon = inYear.filter((r) =>
         retailerText(r).toLowerCase().replace(/[^a-z0-9]/g, '').includes('amazon'),
       )
@@ -433,7 +498,7 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
       const ceiling = namesAmazon.length - alsoChain
       expect(
         s.amazonOnlyCount,
-        `${s.year}: ${s.amazonOnlyCount} counted Amazon-only, but only ${ceiling} of ` +
+        `${name}: ${s.amazonOnlyCount} counted Amazon-only, but only ${ceiling} of ` +
           `${namesAmazon.length} Amazon recalls avoid naming a major chain. ` +
           `The competitor list has probably been weakened.`,
       ).toBeLessThanOrEqual(ceiling)
@@ -442,15 +507,15 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
   })
 
   it('the China origin split matches a fresh count from the feed', () => {
-    for (const s of data.series) {
+    for (const { s, name, from } of rows) {
       if (!s.origin || s.origin.soleChina == null) continue
-      const inYear = raw.filter((r) => yearOf(r) === s.year)
+      const inYear = from()
       const known = inYear.filter((r) =>
         ((r as { ManufacturerCountries?: Array<{ Country?: string }> }).ManufacturerCountries ?? [])
           .some((c) => c?.Country),
       )
       // Both piles together must equal every recall with a known country.
-      expect(s.origin.soleN + s.origin.restN, `year ${s.year} origin denominator`).toBe(
+      expect(s.origin.soleN + s.origin.restN, `${name} origin denominator`).toBe(
         known.length,
       )
       const china = known.filter((r) =>
@@ -461,7 +526,7 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
       // real China total for the year.
       const implied =
         (s.origin.soleChina / 100) * s.origin.soleN + (s.origin.restChina! / 100) * s.origin.restN
-      expect(Math.abs(implied - china), `year ${s.year}: implied ${implied}, actual ${china}`)
+      expect(Math.abs(implied - china), `${name}: implied ${implied}, actual ${china}`)
         .toBeLessThanOrEqual(1)
     }
   })
@@ -487,44 +552,31 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
   it('the retailer-coverage claim on /method still holds, year by year', () => {
     /* /method states this outright as the reason the chart starts where it
        does, so if CPSC's coverage moves, that sentence has to move with it.
-       The bar is different for finished and unfinished years, and that is a
-       property of the source rather than a concession: CPSC fills the retailer
-       field in after a notice goes up, so the year in progress always trails.
-       On 2026-09-03 it sat at 97.8% while every completed year was above 99.
-       The page now prints the measured minimum instead of a typed 99, so this
-       checks the printed figure rather than a constant. */
-    const settled = data.series.slice(0, -1)
-    const inProgress = data.series.at(-1)!
+       The bar is 99 for settled years, which /method names, and the build's own
+       95 for anything newer, because CPSC fills this field in after posting. */
+    const { settledThrough, settledMinRetailerPct } = data.windowContext
+    const measured = (rs: RawRecall[]) =>
+      (rs.filter((r) => retailerText(r).length > 0).length / rs.length) * 100
 
-    const measured = (year: number) => {
-      const inYear = raw.filter((r) => yearOf(r) === year)
-      return (inYear.filter((r) => retailerText(r).length > 0).length / inYear.length) * 100
+    for (const { s, name, from } of rows) {
+      const settled = s !== now && s.year <= settledThrough
+      expect(measured(from()), `${name} retailer coverage`).toBeGreaterThanOrEqual(settled ? 99 : 95)
     }
 
-    for (const s of settled) {
-      expect(measured(s.year), `completed year ${s.year} retailer coverage`).toBeGreaterThanOrEqual(99)
-    }
-
-    /* The floor for the unsettled year is assertSane's, so the two agree on
-       what counts as a collapse rather than each having its own opinion. */
-    expect(
-      measured(inProgress.year),
-      `year in progress ${inProgress.year} retailer coverage has fallen below the build's own floor`,
-    ).toBeGreaterThanOrEqual(95)
-
-    /* And the number the page prints has to be the real minimum, not a stale
-       constant that happens to be below it. */
-    const trueMin = Math.min(...settled.map((s) => s.retailerFieldPopulated))
-    expect(trueMin, 'printed minimum vs the series').toBeLessThanOrEqual(
-      Math.min(...settled.map((s) => Math.round(measured(s.year) * 10) / 10)) + 0.06,
+    /* And the number the page prints has to be the real minimum. */
+    const trueMin = Math.min(
+      ...rows.filter(({ s }) => s !== now && s.year <= settledThrough).map(({ from }) => measured(from())),
     )
+    expect(Math.abs(trueMin - settledMinRetailerPct)).toBeLessThanOrEqual(0.06)
   })
 
   it('"most recent" really is the ten newest records fit to display', () => {
-    /* Fit to display means a photograph AND a product name. CPSC posts stub
-       notices with neither text nor remedy, and one of those is not a row. */
+    /* Fit to display means a photograph, a product name and something to do
+       about it. CPSC posts notices before they are finished, and one of those is
+       not a row yet. */
     const newest = raw
       .filter((r) => (r.Images ?? [])[0]?.URL && (r.Products ?? [])[0]?.Name)
+      .filter((r) => (r.Remedies ?? [])[0]?.Name?.trim() || (r.RemedyOptions ?? []).length)
       .map((r) => (r.RecallDate ?? '').slice(0, 10))
       .sort()
       .reverse()

@@ -20,8 +20,9 @@ import { useEffect, useRef, useState } from 'react'
  *    text-wrap: pretty the whole block re-balanced on every frame.
  *
  * Renders the true value immediately under reduced motion, and always carries
- * the final figure as its accessible name so a screen reader never announces a
- * partial number.
+ * the final figure as hidden text so a screen reader never announces a partial
+ * number. It was an aria-label, which a plain span is not allowed to have and
+ * some readers skip. select-none keeps it out of anything copied.
  */
 export default function CountUp({
   to,
@@ -95,7 +96,8 @@ export default function CountUp({
    * people may quote, so the copied text has to be clean.
    */
   return (
-    <span ref={ref} className="relative inline-block tabular-nums" aria-label={format(to)}>
+    <span ref={ref} className="relative inline-block tabular-nums">
+      <span className="sr-only select-none">{format(to)}</span>
       {/* Reserves the box. Never changes, so the line never re-wraps. */}
       <span aria-hidden className="invisible">
         {format(to)}

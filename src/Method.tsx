@@ -3,19 +3,7 @@ import Nav from './Nav'
 import CoverageRings from './CoverageRings'
 import { DataDownloads } from './SiteFooter'
 import data from './data/recalls.json'
-
-const last = data.series.at(-1)!
-const first = data.series[0]
-
-/* THE FIELD-COVERAGE CLAIM IS MEASURED, NOT TYPED, because the typed one went
-   false. The page said "filled in on 99% or more of recalls in every single
-   year", which held until 2026-09-03, when five newly posted notices dropped
-   the in-progress year to 97.8% and made the sentence untrue. CPSC fills this
-   field in after publication, so the newest year always runs behind until it
-   settles; the completed years are the ones that can carry the claim. Derived
-   from the series, so it moves with the weekly refresh instead of rotting. */
-const settled = data.series.slice(0, -1)
-const minSettledRetailerPct = Math.min(...settled.map((s) => s.retailerFieldPopulated))
+import { first, longDate, now, pace, ratio, round1 } from './series'
 
 /**
  * /method, the whole account of how the number was produced.
@@ -36,20 +24,16 @@ const minSettledRetailerPct = Math.min(...settled.map((s) => s.retailerFieldPopu
 export default function Method() {
   const cov = data.coverage
   const w = data.windowContext
-  const p = data.partialYear!
-  /* The year the growth-rate comparison is anchored to. Not the first year of
-     the chart: Amazon is 0.0% there, so a multiplier off that baseline is
-     undefined. */
-  const ratio = data.series.find((s) => s.year === data.ratioFirstYear)!
-  const shortFirst = first.amazonAmongShort!
-  const shortLast = last.amazonAmongShort!
+  const early = data.earlyYear
   const mfrFirst = data.trend.manufacturer[0].pct
-  const mfrLast = data.trend.manufacturer.at(-1)!.pct
-  const t25 = data.manufacturerTest.at(-2)!
-  const t26 = data.manufacturerTest.at(-1)!
-  const round1 = (n: number) => Math.round(n * 10) / 10
-  const gap25 = round1(t25.everythingElse.manufacturerKnown! - t25.amazonOnly.manufacturerKnown!)
-  const gap26 = round1(t26.everythingElse.manufacturerKnown! - t26.amazonOnly.manufacturerKnown!)
+  /* Positive means the Amazon-only recalls name the maker less often. */
+  const makerGap = (t: typeof data.manufacturerTest.last12) =>
+    round1(t.everythingElse.manufacturerKnown! - t.amazonOnly.manufacturerKnown!)
+  const gapNow = makerGap(data.manufacturerTest.last12)
+  const gapBefore = makerGap(data.manufacturerTest.prior12)
+  const gapWords = (g: number) =>
+    g === 0 ? 'even' : `${Math.abs(g)} points ${g > 0 ? 'worse' : 'better'}`
+  const newest = pace.quarters.at(-1)!.amazonOnly!
 
   useEffect(() => {
     document.title = 'How this was counted | The Recall Record'
@@ -82,11 +66,11 @@ export default function Method() {
           </strong>{' '}
           say where the product was sold at all. Counting how often Amazon gets named across years
           where most recalls name nobody would measure the empty field, not Amazon. From{' '}
-          {first.year} onward it is filled in on {minSettledRetailerPct}% or more of recalls in
-          every completed year, in the same prose format it uses today, so the line can run the
-          whole way without the ground shifting under it. CPSC fills this field in after a notice
-          goes up, so the year in progress always runs a little behind the finished ones:{' '}
-          {last.year} is at {last.retailerFieldPopulated}% today.
+          {first.year} through {w.settledThrough} it is filled in on {w.settledMinRetailerPct}% or
+          more of recalls every year, in the same prose format it uses today, so the line can run
+          the whole way without the ground shifting under it. CPSC sometimes fills this field in
+          after a notice goes up, so the newest recalls can lag for a few weeks. Over the last 12
+          months it is at {now.retailerFieldPopulated}%.
           {/* A closing sentence here used to add that the page "used to start in
               2015, which was a choice rather than a limit". True, and it is the
               best thing about how this was made, but it is about the page's
@@ -118,17 +102,18 @@ export default function Method() {
           and both are counted here rather than argued away. Some name the maker's own
           website too (giantex.com, vivehealth.com), which is a brand selling direct, not
           a rival store. A few others name a small or regional shop in passing (a New York
-          discount store, independent hobby shops). Of this year's {last.amazonOnlyCount}{' '}
-          Amazon-only recalls, {last.amazonOnlyCount - last.soleClean} name another seller
+          discount store, independent hobby shops). Of the {now.amazonOnlyCount} Amazon-only
+          recalls in the last 12 months, {now.amazonOnlyCount - now.soleClean} name another seller
           like that. The other{' '}
           <strong className="font-semibold text-[var(--color-ink)]">
-            {last.soleClean}
+            {now.soleClean}
           </strong>{' '}
           name Amazon and nowhere else at all, which is still{' '}
           <strong className="font-semibold text-[var(--color-ink)]">
-            {last.soleCleanShare}%
+            {now.soleCleanShare}%
           </strong>{' '}
-          of every recall this year. Read at its strictest, the finding barely moves.
+          of every recall in those 12 months. Read at its strictest, the headline number drops by{' '}
+          {round1(now.amazonOnly! - now.soleCleanShare!)} points and the climb is still there.
         </Note>
 
         <Note title="The list this whole figure depends on">
@@ -145,18 +130,32 @@ export default function Method() {
           often that happens instead of pretending it never does.
         </Note>
 
-        {/* Titled "Why {year} is not a full year" until now, which asked a
-            question nobody has. Everyone knows the year is not over. The thing a
-            reader actually wants to know is whether a part-year number can sit
-            on the same chart as twenty-one finished ones, and that is what the
-            answer was always about. */}
-        <Note title={`Why a partial ${p.year} still compares fairly`}>
-          The data runs through {data.newestRecallDate},{' '}
-          {p.monthsElapsed === 1 ? 'about a month in' : `about ${p.monthsElapsed} months in`}. That matters less than it sounds, because every
-          number here is a percentage and not a total, so a shorter year is not a smaller
-          one. The months were also checked one by one for a seasonal pattern that could tilt a partial
-          year, and there is not one. The chart draws the last stretch dashed so you can see
-          which part is still moving.
+        {/* This note used to argue that a part-finished year "still compares
+            fairly". The site's own figures said otherwise, so the part-finished
+            year came off the chart and the note explains what replaced it. */}
+        <Note title="Why the last point is 12 months and not this year">
+          The chart plots finished calendar years, then one last point for the most recent 12
+          months, {longDate(now.from)} to {longDate(now.to)}. A year that is still running does
+          not compare fairly with full ones, because a few months of recalls is a small pile and
+          the percentage swings. {early.year} stood at {early.throughMarch}% at the end of March
+          and finished at {early.final}%. Every point here covers a full year of recalls. The last
+          stretch is dashed because that point moves each time the page rebuilds.
+        </Note>
+
+        <Note title="Is it still climbing?">
+          Year over year, the 12-month figure went from {pace.yearAgo.amazonOnly}% to{' '}
+          {now.amazonOnly}%. The pace inside that year is a different picture. Cut into four
+          three-month pieces, oldest first, the last 12 months read{' '}
+          <strong className="font-semibold text-[var(--color-ink)]">
+            {pace.quarters.slice(0, -1).map((q) => `${q.amazonOnly}%`).join(', ')} and {newest}%
+          </strong>
+          .{' '}
+          {newest < now.amazonOnly!
+            ? 'The newest piece is below the 12-month figure, so if that holds, the headline number will drift down.'
+            : 'The newest piece is at or above the 12-month figure, so if that holds, the headline number will keep rising.'}{' '}
+          Each piece is only {Math.min(...pace.quarters.map((q) => q.recalls))} to{' '}
+          {Math.max(...pace.quarters.map((q) => q.recalls))} recalls, so read them as a direction
+          and not as precise numbers.
         </Note>
 
         <Note title="The obvious objection: everyone shops online now">
@@ -164,7 +163,8 @@ export default function Method() {
           country and compare it only to the rest of the internet. Among recalls that were
           sold online at all, the share that name Amazon climbs from{' '}
           <strong className="font-semibold text-[var(--color-ink)]">
-            {ratio.amazonOfOnline}% in {ratio.year} to {last.amazonOfOnline}% in {last.year}
+            {ratio.amazonOfOnline}% in {ratio.year} to {now.amazonOfOnline}% over the last 12
+            months
           </strong>
           . So this is not the tide lifting every boat. Amazon is gaining on the other online
           sellers, and the growth of online shopping cannot explain a share measured inside
@@ -173,13 +173,13 @@ export default function Method() {
           a fuzzy thing to define, it is measured three ways, strict to loose: online selling
           grew{' '}
           <strong className="font-semibold text-[var(--color-ink)]">
-            {(last.online.strict! / ratio.online.strict!).toFixed(1)}×,{' '}
-            {(last.online.mid! / ratio.online.mid!).toFixed(1)}× and{' '}
-            {(last.online.loose! / ratio.online.loose!).toFixed(1)}×
+            {(now.online.strict! / ratio.online.strict!).toFixed(1)}×,{' '}
+            {(now.online.mid! / ratio.online.mid!).toFixed(1)}× and{' '}
+            {(now.online.loose! / ratio.online.loose!).toFixed(1)}×
           </strong>{' '}
           while Amazon grew{' '}
           <strong className="font-semibold text-[var(--color-ink)]">
-            {(last.retailers.amazon! / ratio.retailers.amazon!).toFixed(1)}×
+            {(now.retailers.amazon! / ratio.retailers.amazon!).toFixed(1)}×
           </strong>
           . Both ways round, the same answer.
         </Note>
@@ -210,10 +210,10 @@ export default function Method() {
           If CPSC had started writing longer sentences, more store names would match by
           accident and everyone's numbers would drift up together. It went the other way. The
           typical sentence got <em>shorter</em>, from {first.medianDescriptionChars} characters
-          in {first.year} to {last.medianDescriptionChars} today. Even counting only the short
+          in {first.year} to {now.medianDescriptionChars} today. Even counting only the short
           sentences, which holds length roughly even, Amazon still climbs from{' '}
           <strong className="font-semibold text-[var(--color-ink)]">
-            {shortFirst}% to {shortLast}%
+            {first.amazonAmongShort}% to {now.amazonAmongShort}%
           </strong>
           {/* COMPARED AGAINST THE RIGHT NUMBER.
 
@@ -228,37 +228,31 @@ export default function Method() {
               It survives either way, which is the point of running the test.
               But a page whose argument is that it does not put a thumb on the
               scale cannot pick the more impressive of two baselines. */}
-          , against {last.retailers.amazon}% across sentences of every length. Holding length
+          , against {now.retailers.amazon}% across sentences of every length. Holding length
           even makes the climb steeper rather than flatter, because more recalls now have just
           one store to name.
         </Note>
         <Note title="A claim this piece does not make">
-          Recalls name the manufacturer less and less: {mfrFirst}% did in {first.year}, against{' '}
-          {mfrLast}% this year. The tempting story is that marketplace sellers are anonymous, so
-          Amazon-only recalls hide who made the thing. Tested directly, it is not true. Lumped
-          together it looks convincing, but that is a trick of the calendar, because Amazon-only
-          recalls bunch up in the recent years, when the record keeping is bad for everyone. Year
-          by year it is basically a coin flip. In the two most recent years, the ones with the most
-          recalls to judge from, Amazon-only recalls name the maker about as often as everyone
-          else: they were{' '}
-          <strong className="font-semibold text-[var(--color-ink)]">
-            {Math.abs(gap25)} points {gap25 > 0 ? 'worse' : 'better'}
-          </strong>{' '}
-          in {t25.year} and{' '}
-          <strong className="font-semibold text-[var(--color-ink)]">
-            {Math.abs(gap26)} points {gap26 > 0 ? 'worse' : 'better'}
-          </strong>{' '}
-          in {t26.year}, which is noise rather than a pattern. So the records are getting worse
-          across the board, and the more interesting version of this story is one this record
-          cannot support.
+          Recalls name the manufacturer far less than they used to: {mfrFirst}% did in{' '}
+          {first.year}, against {now.manufacturerPct}% over the last 12 months. The tempting story is
+          that marketplace sellers are anonymous, so Amazon-only recalls hide who made the thing.
+          Lumped together it looks convincing, but that is a trick of the calendar, because
+          Amazon-only recalls bunch up in the recent years, when the record keeping is bad for
+          everyone. Compare the two groups inside the same year and most of the difference goes
+          away. Some years Amazon-only recalls name the maker less often and some years more. Set
+          against the rest, over the last 12 months they were{' '}
+          <strong className="font-semibold text-[var(--color-ink)]">{gapWords(gapNow)}</strong>, and
+          over the 12 months before that they were{' '}
+          <strong className="font-semibold text-[var(--color-ink)]">{gapWords(gapBefore)}</strong>.
+          That is too thin to build a claim on, so this piece does not make one.
         </Note>
       </div>
       </section>
 
       <section className="border-t border-[var(--color-rule)] py-16">
-        <h4 className="m-0 max-w-[26ch] font-[family-name:var(--font-display)] text-[clamp(1.4rem,2.8vw,2rem)] font-normal leading-[1.28] tracking-[-0.015em] sm:leading-[1.18]">
+        <h2 className="m-0 max-w-[26ch] font-[family-name:var(--font-display)] text-[clamp(1.4rem,2.8vw,2rem)] font-normal leading-[1.28] tracking-[-0.015em] sm:leading-[1.18]">
           What the records actually contain, gaps and all.
-        </h4>
+        </h2>
         {/* Two paragraphs became one, 116 words became 46. The cut was the
             passage explaining why this window is shorter than the chart's,
             which was the page narrating its own construction at the same
@@ -322,9 +316,9 @@ function Note({ title, children }: { title: string; children: React.ReactNode })
         aria-controls={id}
         className="note-row group flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left"
       >
-        <h4 className="m-0 font-[family-name:var(--font-display)] text-[clamp(1.1rem,2.2vw,1.4rem)] font-normal leading-snug tracking-tight text-[var(--color-ink)]">
+        <h2 className="m-0 font-[family-name:var(--font-display)] text-[clamp(1.1rem,2.2vw,1.4rem)] font-normal leading-snug tracking-tight text-[var(--color-ink)]">
           {title}
-        </h4>
+        </h2>
         <span
           aria-hidden
           className="grid size-8 shrink-0 place-items-center rounded-full border border-[var(--color-rule)] text-[var(--color-ink-faint)] transition-colors group-hover:border-[var(--color-ink-faint)] group-hover:text-[var(--color-ink)]"
@@ -338,7 +332,7 @@ function Note({ title, children }: { title: string; children: React.ReactNode })
         </span>
       </button>
 
-      <div className="disclosure" data-open={open} id={id} role="region" inert={!open}>
+      <div className="disclosure" data-open={open} id={id} inert={!open}>
         <div>
           {/* FULL WIDTH, deliberately, and the one place on the site that skips
               the shared reading measure.

@@ -5,24 +5,13 @@ import BiggestRecalls from './BiggestRecalls'
 import OriginSplit from './OriginSplit'
 import { DataDownloads, ProvenanceNote } from './SiteFooter'
 import data from './data/recalls.json'
+import { first, now, pace, paceWords } from './series'
 
-const last = data.series.at(-1)!
-const first = data.series[0]
-
-
-/**
- * The headline word, derived rather than typed.
- *
- * It read "Half of every product recall" against a hardcoded 50.0%. A week of
- * new data moved the figure to 49.6% and the headline did not move with it, so
- * the largest type on the page was the only claim here that was not computed.
- * It will keep crossing 50% in both directions, and nobody would catch it.
- *
- * Below the line it says "Nearly half", which understates rather than
- * overstates, and that is the correct direction for a page whose whole argument
- * is that it does not overstate.
- */
-const headlineQuantity = last.amazonOnly! >= 50 ? 'Half' : 'Nearly half'
+/* Walmart is the only other store that has moved much, so it gets its own
+   sentence. The peak is found rather than named. */
+const walmartPeak = data.series.reduce((a, b) =>
+  b.retailers.walmart! > a.retailers.walmart! ? b : a,
+)
 
 export default function App() {
   return (
@@ -31,7 +20,7 @@ export default function App() {
 
       <section className="pt-16 pb-20 sm:pt-24 sm:pb-28">
         <p className="m-0 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.14em] text-[var(--color-signal)]">
-          {last.year} so far
+          The last 12 months
         </p>
         {/* 1.08, not the 1.04 this shipped with. Iowan Old Style's ink height
             measures 1.0144x its font-size, so at the 5.5rem end of the clamp the
@@ -40,34 +29,34 @@ export default function App() {
             directly above "product", and at that size the y and p were within a
             couple of pixels of touching. 1.08 puts ~6px back. */}
         <h1 className="mt-6 mb-0 max-w-[19ch] font-[family-name:var(--font-display)] text-[clamp(2.6rem,7.5vw,5.5rem)] font-normal leading-[1.13] tracking-[-0.02em] sm:leading-[1.08]">
-          {headlineQuantity} of every consumer product recall in America is something you could
+          {data.headline.quantity} of every consumer product recall in America is something you could
           only buy on Amazon.
         </h1>
-        <p className="arrive mt-8 mb-0 measure text-[21px] leading-[1.55] text-[var(--color-ink-soft)]">
+        <p className="mt-8 mb-0 measure text-[21px] leading-[1.55] text-[var(--color-ink-soft)]">
           {/* No count-up on the opening figure any more. It is zero, and
               animating a number up to nothing is a flourish with no payload.
               The sentence carries it instead. */}
           In {first.year}, not one of the {first.recalls} recalls that year named Amazon as the
-          only store. Not one. This year it is{' '}
+          only store. Not one. Over the last 12 months it is{' '}
           {/* The number and the punctuation after it are one unbreakable unit.
               The count-up is an inline-block, so a following bare "." is its
               own wrap opportunity, and on a phone the period was landing alone
               at the start of the next line. */}
           <span className="whitespace-nowrap">
             <strong className="font-semibold text-[var(--color-ink)]">
-              <CountUp to={last.amazonOnly!} suffix="%" />
+              <CountUp to={now.amazonOnly!} suffix="%" />
             </strong>
             ,
           </span>{' '}
-          or {last.amazonOnlyCount} of {last.recalls}.
+          or {now.amazonOnlyCount} of {now.recalls}.
         </p>
       </section>
 
       <section className="border-t border-[var(--color-rule)] py-20">
-        <h3 className="m-0 max-w-[24ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
-          Amazon is climbing. Everyone else is flat.
-        </h3>
-        <p className="arrive mt-5 mb-12 measure text-[19px] leading-[1.6] text-[var(--color-ink-soft)]">
+        <h2 className="m-0 max-w-[24ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
+          Amazon pulled away from everyone else.
+        </h2>
+        <p className="mt-5 mb-12 measure text-[19px] leading-[1.6] text-[var(--color-ink-soft)]">
           {/* DERIVED, because this sentence has already been wrong once. It read
               "to sixty percent", which described the measure the chart used to
               open on. Flipping the default to match the headline left the prose
@@ -75,8 +64,17 @@ export default function App() {
               from the same figure the chart draws, so the two cannot drift
               apart again. */}
           Every US consumer product recall since {first.year}, grouped by which store each recall
-          says it was sold at. Amazon goes from nothing to {last.amazonOnly}%. Walmart rises, then drops
-          back. Target and Home Depot barely move in the {last.year - first.year} years since.
+          says it was sold at. Amazon goes from nothing to {now.amazonOnly}%. Walmart got as high as{' '}
+          {walmartPeak.retailers.walmart}% in {walmartPeak.year} and is at {now.retailers.walmart}% now.
+          Target went from {first.retailers.target}% to {now.retailers.target}%, and Home Depot
+          from {first.retailers.homeDepot}% to {now.retailers.homeDepot}%.
+        </p>
+        {/* The yearly line only goes up, so on its own it says more than the data
+            does. These are the same measure on three dates. */}
+        <p className="-mt-8 mb-12 measure text-[19px] leading-[1.6] text-[var(--color-ink-soft)]">
+          {paceWords(pace.yearAgo.amazonOnly!, pace.sixMonthsAgo.amazonOnly!, now.amazonOnly!)} That
+          12-month figure was {pace.yearAgo.amazonOnly}% a year ago and {pace.sixMonthsAgo.amazonOnly}%
+          six months ago, and it is {now.amazonOnly}% today.
         </p>
         <RetailerChart />
       </section>
@@ -121,8 +119,8 @@ export default function App() {
                 reporting what was done to advertising what someone is, and it
                 restated a claim the preceding 3,000 words had already made. */}
             <p className="m-0 mt-3 text-[16px] leading-[1.6] text-[var(--color-ink-soft)]">
-              AI-native Product Designer, years in web, brand and marketing, now shipping
-              products end to end. More at{' '}
+              Designer with 10+ years in web, UX/UI, brand and marketing, now shipping products
+              from concept to deployment. More at{' '}
               <a
                 className="underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]"
                 href="https://somekidpaul.com"
@@ -173,9 +171,9 @@ function Card({ label, value, children }: { label: string; value: string; childr
 function Methodology() {
   return (
     <section className="border-t border-[var(--color-rule)] py-20">
-      <h3 className="m-0 max-w-[24ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
+      <h2 className="m-0 max-w-[24ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
         Where these numbers come from.
-      </h3>
+      </h2>
 
       <div className="card-row mt-10 flex flex-col gap-4 sm:flex-row">
         <Card label="Source" value="CPSC">
@@ -189,8 +187,8 @@ function Methodology() {
           </a>
           .
         </Card>
-        <Card label="Charted" value={data.series.reduce((n, s) => n + s.recalls, 0).toLocaleString()}>
-          Recalls from {first.year} to {last.year}, out of{' '}
+        <Card label="Charted" value={data.chartedTotal.toLocaleString()}>
+          Recalls from {first.year} to {now.year}, out of{' '}
           {data.corpusTotal.toLocaleString()} in the full database going back to 1973. Why it
           starts there is the first thing the method page explains.
         </Card>

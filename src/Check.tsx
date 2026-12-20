@@ -4,9 +4,7 @@ import RecallSearch from './RecallSearch'
 import type { RowView } from './RecallRow'
 import { DataDownloads, ProvenanceNote } from './SiteFooter'
 import data from './data/recalls.json'
-
-const last = data.series.at(-1)!
-const first = data.series[0]
+import { first, now } from './series'
 
 /**
  * /check, the lookup on its own.
@@ -38,6 +36,7 @@ export default function Check() {
     .map((r, i) => ({
       key: r.url || r.title || String(i),
       date: r.date,
+      firm: r.firm || undefined,
       product: r.product,
       hazard: r.hazard,
       url: r.url || undefined,
@@ -95,7 +94,7 @@ export default function Check() {
             Read the record
           </a>{' '}
           <span className="text-[var(--color-ink-soft)]">
-            for what these notices show over the last {last.year - first.year} years.
+            for what these notices show over the last {now.year - first.year} years.
           </span>
         </p>
         <p className="m-0 mt-3 text-[16px] leading-[1.6] text-[var(--color-ink-soft)]">

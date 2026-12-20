@@ -2,10 +2,8 @@ import RecallSearch from './RecallSearch'
 import type { RowView } from './RecallRow'
 import data from './data/recalls.json'
 
-const year = data.series.at(-1)!.year
-
 /**
- * The biggest recalls of the year, and the way into every other one.
+ * The biggest recalls of the last 12 months, and the way into every other one.
  *
  * This was a fixed top ten with a "show all" toggle, and the lookup lived on a
  * separate page with its own plainer rows. Two lists of the same object, drawn
@@ -25,11 +23,12 @@ export default function BiggestRecalls() {
     key: r.url || r.title || String(i),
     rank: i + 1,
     date: r.date,
+    firm: r.firm || undefined,
     product: r.product,
     hazard: r.hazard,
     url: r.url || undefined,
     image: r.image || undefined,
-    units: r.units,
+    units: r.units ?? undefined,
     unitsRaw: r.unitsRaw || undefined,
     retailerText: r.retailerText || undefined,
     /* The instruction CPSC publishes for this recall. Shipped in full
@@ -40,9 +39,9 @@ export default function BiggestRecalls() {
 
   return (
     <section className="border-t border-[var(--color-rule)] py-20">
-      <h3 className="m-0 max-w-[26ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
-        The biggest recalls of {year}.
-      </h3>
+      <h2 className="m-0 max-w-[26ch] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.6rem)] font-normal leading-[1.22] tracking-[-0.015em] sm:leading-[1.14]">
+        The biggest recalls of the last 12 months.
+      </h2>
       <p className="mt-5 mb-10 measure text-[19px] leading-[1.6] text-[var(--color-ink-soft)]">
         The {biggest.length} biggest by number of items pulled. Every photo is the government's
         own, published with the notice and free for anyone to use. Open a row to read what went

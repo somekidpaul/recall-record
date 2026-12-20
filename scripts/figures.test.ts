@@ -95,25 +95,23 @@ describe('counting back months', () => {
   ])('%s less %i months is %s', (from, months, to) => expect(monthsBefore(from, months)).toBe(to))
 })
 
+/* Fixed examples only. A version of this read the live index, which meant one
+   new kind of typo at CPSC would have stopped the weekly update. */
 describe('notice links', () => {
   const good = 'https://www.cpsc.gov/Recalls/2026/Acme-Recalls-Lamps'
   it.each([
     good, good.replace('www.', ''), good.replace('https', 'hhttps'), good.replace('//', '/'),
-    good.replace('https', 'http'), `2026/Acme${good}`,
-  ])('%s comes out right', (url) => expect(cleanUrl(url)).toBe(good))
+    good.replace('https', 'http'), good.replace('//', ''), good.replace('https://', ''),
+    good.replace('https:', 'https'), good.replace('https', 'ttps'), good.replace('www', 'wwww'),
+    `  ${good} `, `2026/Acme${good}`,
+  ])('"%s" comes out right', (url) => expect(cleanUrl(url)).toBe(good))
 
-  it('leaves an address alone when it has http in its own name', () => {
-    const old = 'https://www.cpsc.gov/Recalls/1977/httpwwwcpscgovcpscpubprerelprhtml7777033html'
-    expect(cleanUrl(old)).toBe(old)
-  })
+  it.each([
+    'https://www.cpsc.gov/Recalls/1977/httpwwwcpscgovcpscpubprerelprhtml7777033html',
+    'https://www.saferproducts.gov/PublicSearch/Detail?ReportId=1', 'https://onsafety.cpsc.gov/blog/1',
+  ])('%s is left alone', (url) => expect(cleanUrl(url)).toBe(url))
 
-  it('leaves a missing link empty', () => expect(cleanUrl(undefined)).toBe(''))
-
-  it.skipIf(!raw.length)('every search result links to one real address', () => {
-    const { rows } = JSON.parse(readFileSync(join(process.cwd(), 'public', 'search-index.json'), 'utf8'))
-    /* Nothing, a path under /Recalls/, or one whole address on CPSC's site. */
-    const ok = /^$|^(?!https?:)[^:]+$|^https:\/\/www\.cpsc\.gov\/[^:]+$/
-    const odd = rows.map((r: { u: string }) => r.u).filter((u: string) => !ok.test(u))
-    expect(odd).toEqual([])
-  })
+  it('something that is not an address goes to the recall page', () =>
+    expect(cleanUrl('see press release')).toBe('https://www.cpsc.gov/Recalls'))
+  it('a missing link stays empty', () => expect(cleanUrl(undefined)).toBe(''))
 })

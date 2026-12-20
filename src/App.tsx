@@ -5,11 +5,11 @@ import BiggestRecalls from './BiggestRecalls'
 import OriginSplit from './OriginSplit'
 import { DataDownloads, ProvenanceNote } from './SiteFooter'
 import data from './data/recalls.json'
-import { first, isNow, now, pace, paceWords, points } from './series'
+import { first, now, pace, paceWords } from './series'
 
 /* Walmart is the only other store that has moved much, so it gets its own
    sentence. The peak is found rather than named. */
-const walmartPeak = points.reduce((a, b) =>
+const walmartPeak = data.series.reduce((a, b) =>
   b.retailers.walmart! > a.retailers.walmart! ? b : a,
 )
 
@@ -68,10 +68,9 @@ export default function App() {
               from the same figure the chart draws, so the two cannot drift
               apart again. */}
           Every US consumer product recall since {first.year}, grouped by which store each recall
-          says it was sold at. Amazon goes from nothing to {now.amazonOnly}%. {' '}
-          {isNow(walmartPeak)
-            ? `Walmart is at ${now.retailers.walmart}%, the highest it has been.`
-            : `Walmart got as high as ${walmartPeak.retailers.walmart}% in ${walmartPeak.year} and is at ${now.retailers.walmart}% now.`}{' '}
+          says it was sold at. Amazon goes from nothing to {now.amazonOnly}%. Walmart&rsquo;s
+          highest year was {walmartPeak.year}, at {walmartPeak.retailers.walmart}%, and it is at{' '}
+          {now.retailers.walmart}% now.
           Target went from {first.retailers.target}% to {now.retailers.target}%, and Home Depot
           from {first.retailers.homeDepot}% to {now.retailers.homeDepot}%.
         </p>

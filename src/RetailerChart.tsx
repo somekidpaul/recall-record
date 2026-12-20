@@ -360,7 +360,7 @@ export default function RetailerChart() {
           className="w-full h-auto overflow-visible"
           /* Here and not on the rect. Chrome ignores it on a shape inside the svg
              and takes the drag away after two points. */
-          style={{ touchAction: 'pan-y' }}
+          style={{ touchAction: 'pan-y pinch-zoom' }}
           role="application"
           tabIndex={0}
           onKeyDown={onKeyDown}

@@ -44,7 +44,8 @@ export function paceWords(yearAgo: number, sixMonthsAgo: number, today: number) 
   const before = sixMonthsAgo - yearAgo
   if (recent < -1) return 'The share has come down lately.'
   if (recent <= 1) return 'The share has levelled off lately.'
-  if (before < 0) return 'The share has picked back up lately.'
+  if (before < -1) return 'The share has picked back up lately.'
+  if (before <= 1) return 'The share has started climbing.'
   if (recent < before / 2) return 'The climb has slowed lately.'
   return 'The share is still climbing.'
 }

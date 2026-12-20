@@ -244,20 +244,26 @@ const retailerText = (r) =>
 
 const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10)
 /**
- * CPSC's own addresses, spelled one way.
+ * A notice's address, whatever state CPSC sent it in.
  *
- * Most notices link to https://www.cpsc.gov/. 129 dated 2026 have no www, two
- * have a typo in the scheme, and one is the same address pasted twice in a row.
- * The search index shortens these by their common start, so an odd one was
- * stored whole, had the start added again, and "Read the notice" went nowhere.
+ * Most are https://www.cpsc.gov/. 129 dated 2026 have no www, two have a typo in
+ * the scheme, and one is the same address pasted twice in a row. The search index
+ * shortens these by their common start, so an odd one was stored whole, had the
+ * start added again, and "Read the notice" went to a 404.
+ *
+ * Typos in an address are typed at the front, so this keeps what follows the last
+ * "cpsc.gov/" and puts a good front on it. Anything with no usable address at all
+ * goes to CPSC's recall page, which beats a dead link, and beats stopping the
+ * weekly update for everyone over one mistyped notice.
  */
 export const cleanUrl = (raw) => {
-  /* From the last scheme on. With its colon, because nine old addresses have
-     "httpwwwcpscgov..." in their own names. */
   const url = (raw ?? '').trim()
-  return url
-    .slice([...url.matchAll(/https?:\//gi)].at(-1)?.index ?? 0)
-    .replace(/^https?:\/+(?:www\.)?cpsc\.gov\//i, 'https://www.cpsc.gov/')
+  if (!url) return ''
+  const site = [...url.matchAll(/((?:[a-z0-9-]+\.)*)cpsc\.gov\//gi)].at(-1)
+  if (site && /^(?:w+\.)?$/i.test(site[1])) {
+    return `https://www.cpsc.gov/${url.slice(site.index + site[0].length)}`
+  }
+  return /^https?:\/\/[^\s/]+\.[a-z]{2,}(?:\/|$)/i.test(url) ? url : 'https://www.cpsc.gov/Recalls'
 }
 
 /** The same day `months` earlier, held to the end of a shorter month. */

@@ -157,7 +157,7 @@ function otherForms(word: string): string[] {
  * thesaurus, because a loose match here is a wrong answer about safety.
  */
 const SAME_THING: Record<string, string[]> = {
-  ebike: ['electric bike', 'electric bicycle'],
+  ebike: ['electric bike', 'electric bicycle', 'electric cargo bike', 'electric mountain bike'],
   escooter: ['electric scooter', 'kickscooter'],
   hoverboard: ['self balancing scooter'],
   fridge: ['refrigerator'],
@@ -166,8 +166,9 @@ const SAME_THING: Record<string, string[]> = {
   tv: ['television'],
 }
 
-/* Ends like a plural and is its own word. */
-const NOT_PLURAL = new Set(['glasses', 'lens'])
+/* Ends like a plural, and without the s it is another word. "Gas cans" would find
+   every notice where gas can leak. */
+const NOT_PLURAL = new Set(['glasses', 'lens', 'cans'])
 
 /** "powerbank" as "power bank". The second half keeps three letters or more. */
 function splits(word: string): string[] {

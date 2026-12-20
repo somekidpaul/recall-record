@@ -68,7 +68,7 @@ type RawRecall = {
   Products?: Array<{ Name?: string; NumberOfUnits?: string }>
   Images?: Array<{ URL?: string }>
   Remedies?: Array<{ Name?: string }>
-  RemedyOptions?: Array<{ Option?: string }>
+  RemedyOptions?: Array<string | { Option?: string }>
   URL?: string
 }
 
@@ -163,12 +163,10 @@ describe('published figures: internal consistency', () => {
     }
   })
 
-  it('the newest item in "most recent" IS the newest recall on the site', () => {
-    /* Newest one fit to show, so the day CPSC posts only unfinished notices does
-       not stop the site updating. Three weeks is the longest ordinary gap. */
-    const behind = (Date.parse(data.newestRecallDate) - Date.parse(data.recent[0].date)) / 864e5
-    expect(behind).toBeGreaterThanOrEqual(0)
-    expect(behind).toBeLessThanOrEqual(21)
+  it('"most recent" never runs ahead of the newest recall', () => {
+    /* Or behind it, when CPSC has posted notices it has not finished writing.
+       Which ten these should be is checked against the feed further down. */
+    expect(data.recent[0].date <= data.newestRecallDate).toBe(true)
   })
 
   it('"biggest" is sorted by units, largest first', () => {
@@ -252,6 +250,7 @@ describe('nothing treats the newest calendar year as the present', () => {
     expect(paceWords(44, 46, 46.5)).toContain('levelled off')
     expect(paceWords(20, 25, 31)).toContain('still climbing')
     expect(paceWords(21.6, 19.2, 21.2)).toContain('picked back up')
+    expect(paceWords(21, 20.4, 28)).toContain('started climbing')
   })
 })
 
@@ -581,7 +580,7 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
        not a row yet. */
     const newest = raw
       .filter((r) => (r.Images ?? [])[0]?.URL && (r.Products ?? [])[0]?.Name && r.URL)
-      .filter((r) => (r.Remedies ?? [])[0]?.Name?.trim() || (r.RemedyOptions ?? []).some((o) => REMEDY_TAGS.has(o.Option ?? '')))
+      .filter((r) => (r.Remedies ?? [])[0]?.Name?.trim() || (r.RemedyOptions ?? []).some((o) => REMEDY_TAGS.has(typeof o === 'string' ? o : o?.Option ?? '')))
       .map((r) => (r.RecallDate ?? '').slice(0, 10))
       .sort()
       .reverse()

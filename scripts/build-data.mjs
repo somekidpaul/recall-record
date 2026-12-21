@@ -84,7 +84,10 @@ const previousTotal = await readFile(OUT, 'utf8').then(
 )
 
 const raw = await loadRaw()
-const data = build(raw)
+/* The day the feed was fetched. A recall dated after it is a typo until that day
+   comes. The tests read the same file's time, so they count the same recalls. */
+const fetchedOn = new Date((await stat(RAW)).mtimeMs).toISOString().slice(0, 10)
+const data = build(raw, fetchedOn)
 assertSane(data, previousTotal)
 
 await mkdir(dirname(OUT), { recursive: true })

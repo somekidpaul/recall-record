@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { build, cleanUrl, monthsBefore } from './figures.mjs'
+import { build, cleanUrl, monthsBefore, recallDay } from './figures.mjs'
 import { describeShare, oneIn } from './headline.mjs'
 
 type Recall = { RecallDate?: string; URL?: string; Retailers?: Array<{ Name?: string }> }
@@ -64,7 +64,8 @@ describe.skipIf(!raw.length)('a new year does not empty the page', () => {
     )
     const soft = through2026.map((r) => (blank.has(r) ? { ...r, Retailers: [] } : r))
     const opening = january(2023).map((r) => ({ ...r, RecallDate: r.RecallDate.replace('2026', '2027') }))
-    const d = build([...soft, ...opening])
+    /* Fetched the morning after that opening week, as the build would be. */
+    const d = build([...soft, ...opening], '2027-01-11')
     expect(d.series.at(-1).year).toBe(2026)
     expect(d.series.at(-1).retailerFieldPopulated).toBeLessThan(99)
     expect(d.windowContext.firstReliableYear).toBe(2004)
@@ -110,7 +111,7 @@ describe('notice links', () => {
   it.each([
     'https://www.cpsc.gov/Recalls/1977/httpwwwcpscgovcpscpubprerelprhtml7777033html',
     'https://www.saferproducts.gov/PublicSearch/Detail?ReportId=1', 'https://onsafety.cpsc.gov/blog/1',
-    `${good}?ref=https://www.cpsc.gov/`, `${good}#cpsc.gov/b`, 'https://www.cpsc.gov/content/acme-lamps',
+    `${good}?ref=https://www.cpsc.gov/`, `${good}#cpsc.gov/b`, 'https://www.cpsc.gov/content/acme-lamps', `${good}/cpsc.gov/b`,
     'https://www.cpsc.gov/Recalls/2024/Amer Sports Winter & Outdoor Recalls Ski Touring Bindings',
   ])('%s is left alone', (url) => expect(cleanUrl(url)).toBe(url))
 
@@ -120,8 +121,16 @@ describe('notice links', () => {
     'see press release', 'https://www.cpcs.gov/Recalls/2026/a', 'https://www.cspc.gov/Recalls/2026/a',
     'https://www.cpsc.gove/Recalls/2026/a', 'https://www.cpsc.gov@evil.com/Recalls/a',
     'https://cpsc.gov.evil.com/Recalls/a', 'https://evil.com/?u=https://www.cpsc.gov/', 'javascript:alert(1)//cpsc.gov',
+    'javascript://www.saferproducts.gov/%0aalert(1)', 'ftp://www.cpsc.gov.example/Recalls/a',
   ])('"%s" gets no link', (url) => expect(cleanUrl(url)).toBe(''))
 
   it('a missing link stays empty', () => expect(cleanUrl(undefined)).toBe(''))
 })
 
+describe('the one date rule', () => {
+  const at = (RecallDate?: string) => recallDay({ RecallDate }, '2026-12-19')
+  it.each([['2026-12-17T00:00:00', '2026-12-17'], ['2026-12-19', '2026-12-19'], ['2024-02-29', '2024-02-29']])(
+    '%s counts as %s', (d, want) => expect(at(d)).toBe(want))
+  it.each([undefined, '', 'N/A', 'TBD', '2026-02-30', '2025-02-29', '2026-12-20', '2062-12-17', '12/17/2026'])(
+    '%s does not count', (d) => expect(at(d)).toBe(null))
+})

@@ -258,7 +258,9 @@ const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10)
  * something else, is worse than none. Nothing here can stop the weekly update.
  */
 const NOTICE_HOSTS = new Set(['www.cpsc.gov', 'onsafety.cpsc.gov', 'www.saferproducts.gov', 'saferproducts.gov'])
-const CPSC_HOST = /(?:^|[/:])(?:w+\.)?cpsc\.gov\.?(?::\d+)?\//gi
+/* Where a host can start: the front, after the scheme's colon, or after //. Not
+   after a single / in the middle of a path. */
+const CPSC_HOST = /(?:^|:\/{0,2}|\/\/)(?:w+\.)?cpsc\.gov\.?(?::\d+)?\//gi
 export const cleanUrl = (raw) => {
   /* Seven real notices have spaces in the address and open fine, so spaces stay.
      A second address after a space is cut off. */
@@ -276,6 +278,26 @@ export const cleanUrl = (raw) => {
   }
 }
 
+/**
+ * The day a recall was announced, or null when it does not have one yet.
+ *
+ * The one place a recall's date is read. A date has to be a real day, written
+ * YYYY-MM-DD, and not after `asOf`, the day the feed was fetched. A missing
+ * date used to count as the year 0, so as before 2004, and a typo like 2062
+ * moved the whole 12-month window to 2062 and stopped the build. Tests read
+ * dates through here too, so the two cannot disagree about which recalls count.
+ */
+export const recallDay = (r, asOf) => {
+  const d = (r?.RecallDate ?? '').slice(0, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null
+  const t = Date.parse(`${d}T00:00:00Z`)
+  if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== d) return null
+  return d <= asOf ? d : null
+}
+
+/** Today in UTC, as YYYY-MM-DD. */
+export const today = () => new Date().toISOString().slice(0, 10)
+
 /** The same day `months` earlier, held to the end of a shorter month. */
 export function monthsBefore(iso, months) {
   const [y, m, d] = iso.split('-').map(Number)
@@ -291,10 +313,11 @@ const dayAfter = (iso) => new Date(Date.parse(iso) + 864e5).toISOString().slice(
 /** Whether a recall has anything at all in a list field. */
 const named = (field) => (r) => (r[field] ?? []).length > 0
 
-export function build(all) {
+export function build(all, asOf = today()) {
+  const day = (r) => recallDay(r, asOf) ?? ''
   const byYear = new Map()
   for (const r of all) {
-    const y = (r.RecallDate ?? '').slice(0, 4)
+    const y = day(r).slice(0, 4)
     if (!/^\d{4}$/.test(y) || Number(y) < CHART_FIRST_YEAR) continue
     if (!byYear.has(y)) byYear.set(y, [])
     byYear.get(y).push(r)
@@ -486,8 +509,7 @@ export function build(all) {
    * only, and `now` is the one place the present tense comes from. A test reads
    * the source and fails if anything goes back to taking the last year.
    */
-  const day = (r) => (r.RecallDate ?? '').slice(0, 10)
-  const dated = all.filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(day(r)))
+  const dated = all.filter(day)
   const newest = dated.reduce((max, r) => (day(r) > max ? day(r) : max), '')
   const between = (after, through) => dated.filter((r) => day(r) > after && day(r) <= through)
 
@@ -566,8 +588,8 @@ export function build(all) {
    */
   const perYear = new Map()
   for (const r of all) {
-    const y = Number((r.RecallDate ?? '').slice(0, 4))
-    if (!Number.isInteger(y)) continue
+    if (!day(r)) continue
+    const y = Number(day(r).slice(0, 4))
     if (!perYear.has(y)) perYear.set(y, [])
     perYear.get(y).push(r)
   }
@@ -606,7 +628,7 @@ export function build(all) {
     )
   }
   const preReliable = all.filter(
-    (r) => Number((r.RecallDate ?? '').slice(0, 4)) < firstReliableYear,
+    (r) => day(r) && Number(day(r).slice(0, 4)) < firstReliableYear,
   )
   const reliableStartRows = perYear.get(firstReliableYear)
 
@@ -627,7 +649,7 @@ export function build(all) {
   }
 
   // Field coverage, published on the methodology page including the failures.
-  const scope = all.filter((r) => Number((r.RecallDate ?? '').slice(0, 4)) >= COVERAGE_FIRST_YEAR)
+  const scope = all.filter((r) => day(r) && Number(day(r).slice(0, 4)) >= COVERAGE_FIRST_YEAR)
   const cov = (fn) => pct(scope.filter(fn).length, scope.length)
   const coverage = {
     total: scope.length,
@@ -721,14 +743,15 @@ export function build(all) {
     const products = r.Products ?? []
     const image = (r.Images ?? [])[0]
     const remedy = remedyOf(r)
-    const url = cleanUrl(r.URL)
-    if (!image?.URL || !products[0]?.Name || !url) return null
+    /* A notice with an address CPSC typed wrong still belongs in the list. It
+       just shows without a link. */
+    if (!image?.URL || !products[0]?.Name || !r.URL) return null
     if (!remedy.remedy && !remedy.remedyOption) return null
     const units = products.map((p) => parseUnits(p.NumberOfUnits)).filter((n) => n != null)
     const max = units.length ? Math.max(...units) : null
     return {
       /* CPSC's own id. Four pairs of different recalls share one address. */
-      id: r.RecallID,
+      id: r.RecallID ?? null,
       title: r.Title ?? '',
       /* Who recalled it, from the front of CPSC's own headline: "Conair Expands
          Recall of Cuisinart Grill Brushes". Three of the five biggest rows read
@@ -745,17 +768,20 @@ export function build(all) {
       // Browsers cope, most other clients do not, so encode it here.
       image: image.URL.replace(/ /g, '%20'),
       imageCaption: image.Caption ?? '',
-      url,
+      url: cleanUrl(r.URL),
       retailerText: (r.Retailers ?? [])[0]?.Name ?? '',
       hazard: (r.Hazards ?? [])[0]?.Name ?? '',
       ...remedy,
     }
   }
 
-  /* Ten, and never the same recall twice, even if the feed lists one twice. */
+  /* Ten, and never the same recall twice, even if the feed lists one twice. Id
+     and address together: four pairs of different recalls share an address, and
+     a different recall under a repeated id still gets its row. */
   const firstTen = (rows) => {
     const seen = new Set()
-    return rows.filter((r) => !seen.has(r.id) && seen.add(r.id)).slice(0, 10)
+    const key = (r) => `${r.id}|${r.url}`
+    return rows.filter((r) => !seen.has(key(r)) && seen.add(key(r))).slice(0, 10)
   }
 
   const biggest = firstTen(

@@ -295,6 +295,24 @@ export const recallDay = (r, asOf) => {
   return d <= asOf ? d : null
 }
 
+/**
+ * How many units were recalled in the US, from CPSC's prose, or null.
+ *
+ * The one place a unit count is read. It used to take the first run of two or
+ * more digits, so "About 31.5 million" read as 31, "About 6.3 million" as
+ * nothing, and "1.7 million (In addition, about 96,000 were sold in Canada)" as
+ * 96,000. The biggest recall of the last 12 months was missing from that list.
+ * Now: the first number before any bracket, with "million" or "billion" applied.
+ * That is the US figure in every shape the feed uses.
+ */
+export const parseUnits = (s) => {
+  const us = String(s ?? '').split('(')[0]
+  const m = us.match(/(\d[\d,]*(?:\.\d+)?)\s*(million|billion)?/i)
+  if (!m) return null
+  const n = Number(m[1].replace(/,/g, '')) * ({ million: 1e6, billion: 1e9 }[m[2]?.toLowerCase()] ?? 1)
+  return Number.isFinite(n) ? Math.round(n) : null
+}
+
 /** Today in UTC, as YYYY-MM-DD. */
 export const today = () => new Date().toISOString().slice(0, 10)
 
@@ -720,10 +738,6 @@ export function build(all, asOf = today()) {
    * so the page can show what it parsed from. Anything unparseable is dropped
    * rather than guessed at.
    */
-  const parseUnits = (s) => {
-    const m = String(s ?? '').match(/([\d,]{2,})/)
-    return m ? Number(m[1].replace(/,/g, '')) : null
-  }
 
   /**
    * A recall as a row on the page, or null when it is not fit to be one yet.

@@ -28,7 +28,7 @@ import { join } from 'node:path'
 import data from './data/recalls.json'
 import { now, pace, paceWords, peakOf, points } from './series'
 import { absolute } from './search'
-import { cleanUrl, recallDay } from '../scripts/figures.mjs'
+import { cleanUrl, parseUnits, recallDay } from '../scripts/figures.mjs'
 
 const RAW_PATH = join(process.cwd(), 'data', 'cpsc-recalls.json')
 const hasRaw = existsSync(RAW_PATH)
@@ -615,10 +615,9 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
   const fit = (r: RawRecall) =>
     Boolean((r.Images ?? [])[0]?.URL && (r.Products ?? [])[0]?.Name && r.URL) &&
     Boolean((r.Remedies ?? [])[0]?.Name?.trim() || tagOf(r))
-  const unitsIn = (s: unknown) => {
-    const m = String(s ?? '').match(/([\d,]{2,})/)
-    return m ? Number(m[1].replace(/,/g, '')) : null
-  }
+  /* The build's own reader, which is tested on real CPSC wording with answers
+     written by hand. A copy of its regex here agreed with its bug. */
+  const unitsIn = parseUnits
   const unitsOf = (r: RawRecall) => {
     const all = (r.Products ?? []).map((p) => unitsIn(p.NumberOfUnits)).filter((n) => n != null)
     return all.length ? Math.max(...all) : null

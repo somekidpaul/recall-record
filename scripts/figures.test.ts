@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { build, cleanUrl, monthsBefore, recallDay } from './figures.mjs'
+import { build, cleanUrl, monthsBefore, parseUnits, recallDay } from './figures.mjs'
 import { describeShare, oneIn } from './headline.mjs'
 
 type Recall = { RecallDate?: string; URL?: string; Retailers?: Array<{ Name?: string }> }
@@ -133,4 +133,18 @@ describe('the one date rule', () => {
     '%s counts as %s', (d, want) => expect(at(d)).toBe(want))
   it.each([undefined, '', 'N/A', 'TBD', '2026-02-30', '2025-02-29', '2026-12-20', '2062-12-17', '12/17/2026'])(
     '%s does not count', (d) => expect(at(d)).toBe(null))
+})
+
+/* Real CPSC wording, answers written by hand. */
+describe('unit counts', () => {
+  it.each([
+    ['About 31.5 million (In addition, about 782,914 were sold in Canada)', 31_500_000],
+    ['About 6.3 million', 6_300_000], ['5.9 million', 5_900_000], ['About 10.2 million', 10_200_000],
+    ['About 1.7 million (In addition, about 96,000 were sold in Canada)', 1_700_000],
+    ['About 5.8 million Stainless King Food Jars and about 2.3 million Sportsman Food & Beverage Bottles', 5_800_000],
+    ['About 4,477,655', 4_477_655], ['About 2,700 (in addition, 300 in Canada)', 2_700],
+    ['About 109 in the United States and 12 in Canada', 109], ['More than 2 Million', 2_000_000],
+    ['About 8', 8], ['About 1,200 (This recall was first announced in May 2019)', 1_200],
+  ])('"%s" is %i', (s, n) => expect(parseUnits(s)).toBe(n))
+  it.each(['', 'Unknown', undefined, '(In addition, 300 were sold in Canada)'])('"%s" is no count', (s) => expect(parseUnits(s)).toBe(null))
 })

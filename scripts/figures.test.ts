@@ -103,15 +103,25 @@ describe('notice links', () => {
     good, good.replace('www.', ''), good.replace('https', 'hhttps'), good.replace('//', '/'),
     good.replace('https', 'http'), good.replace('//', ''), good.replace('https://', ''),
     good.replace('https:', 'https'), good.replace('https', 'ttps'), good.replace('www', 'wwww'),
+    good.replace('https://www', 'HTTPS://WWW'), `${good} https://www.cpsc.gov`, `${good}\thttps://www.cpsc.gov/Recalls`, good.replace('.gov/', '.gov:443/'), good.replace('.gov/', '.gov./'),
     `  ${good} `, `2026/Acme${good}`,
   ])('"%s" comes out right', (url) => expect(cleanUrl(url)).toBe(good))
 
   it.each([
     'https://www.cpsc.gov/Recalls/1977/httpwwwcpscgovcpscpubprerelprhtml7777033html',
     'https://www.saferproducts.gov/PublicSearch/Detail?ReportId=1', 'https://onsafety.cpsc.gov/blog/1',
+    `${good}?ref=https://www.cpsc.gov/`, `${good}#cpsc.gov/b`, 'https://www.cpsc.gov/content/acme-lamps',
+    'https://www.cpsc.gov/Recalls/2024/Amer Sports Winter & Outdoor Recalls Ski Touring Bindings',
   ])('%s is left alone', (url) => expect(cleanUrl(url)).toBe(url))
 
-  it('something that is not an address goes to the recall page', () =>
-    expect(cleanUrl('see press release')).toBe('https://www.cpsc.gov/Recalls'))
+  /* No link beats a dead one, or one labelled "Read the notice" that opens
+     something else. */
+  it.each([
+    'see press release', 'https://www.cpcs.gov/Recalls/2026/a', 'https://www.cspc.gov/Recalls/2026/a',
+    'https://www.cpsc.gove/Recalls/2026/a', 'https://www.cpsc.gov@evil.com/Recalls/a',
+    'https://cpsc.gov.evil.com/Recalls/a', 'https://evil.com/?u=https://www.cpsc.gov/', 'javascript:alert(1)//cpsc.gov',
+  ])('"%s" gets no link', (url) => expect(cleanUrl(url)).toBe(''))
+
   it('a missing link stays empty', () => expect(cleanUrl(undefined)).toBe(''))
 })
+

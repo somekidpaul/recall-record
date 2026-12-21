@@ -23,6 +23,13 @@
       "homeDepot": 3.7,
       "ebay": 1.2
     },
+    "retailerCounts": {
+      "amazon": 351,
+      "walmart": 70,
+      "target": 33,
+      "homeDepot": 22,
+      "ebay": 7
+    },
     "amazonOnly": 46,
     "amazonOnlyCount": 272,
     "soleAlsoDirect": 25,
@@ -129,6 +136,13 @@
         "homeDepot": 4.3,
         "ebay": 0
       },
+      "retailerCounts": {
+        "amazon": 0,
+        "walmart": 16,
+        "target": 12,
+        "homeDepot": 12,
+        "ebay": 0
+      },
       "amazonOnly": 0,
       "amazonOnlyCount": 0,
       "soleAlsoDirect": 0,
@@ -167,6 +181,13 @@
         "homeDepot": 2.2,
         "ebay": 0.3
       },
+      "retailerCounts": {
+        "amazon": 1,
+        "walmart": 15,
+        "target": 12,
+        "homeDepot": 7,
+        "ebay": 1
+      },
       "amazonOnly": 0.3,
       "amazonOnlyCount": 1,
       "soleAlsoDirect": 1,
@@ -203,6 +224,13 @@
         "walmart": 5.6,
         "target": 3.1,
         "homeDepot": 1.9,
+        "ebay": 0
+      },
+      "retailerCounts": {
+        "amazon": 1,
+        "walmart": 18,
+        "target": 10,
+        "homeDepot": 6,
         "ebay": 0
       },
       "amazonOnly": 0.3,
@@ -243,6 +271,13 @@
         "homeDepot": 1.5,
         "ebay": 0
       },
+      "retailerCounts": {
+        "amazon": 1,
+        "walmart": 18,
+        "target": 23,
+        "homeDepot": 7,
+        "ebay": 0
+      },
       "amazonOnly": 0,
       "amazonOnlyCount": 0,
       "soleAlsoDirect": 0,
@@ -281,6 +316,13 @@
         "homeDepot": 2,
         "ebay": 0.3
       },
+      "retailerCounts": {
+        "amazon": 3,
+        "walmart": 22,
+        "target": 12,
+        "homeDepot": 8,
+        "ebay": 1
+      },
       "amazonOnly": 0,
       "amazonOnlyCount": 0,
       "soleAlsoDirect": 0,
@@ -317,6 +359,13 @@
         "walmart": 8.1,
         "target": 5,
         "homeDepot": 2.6,
+        "ebay": 0
+      },
+      "retailerCounts": {
+        "amazon": 9,
+        "walmart": 31,
+        "target": 19,
+        "homeDepot": 10,
         "ebay": 0
       },
       "amazonOnly": 0.8,
@@ -357,6 +406,13 @@
         "homeDepot": 2.5,
         "ebay": 0.3
       },
+      "retailerCounts": {
+        "amazon": 18,
+        "walmart": 20,
+        "target": 16,
+        "homeDepot": 9,
+        "ebay": 1
+      },
       "amazonOnly": 1.7,
       "amazonOnlyCount": 6,
       "soleAlsoDirect": 0,
@@ -394,6 +450,13 @@
         "target": 7.7,
         "homeDepot": 3.2,
         "ebay": 0.3
+      },
+      "retailerCounts": {
+        "amazon": 26,
+        "walmart": 17,
+        "target": 24,
+        "homeDepot": 10,
+        "ebay": 1
       },
       "amazonOnly": 2.6,
       "amazonOnlyCount": 8,
@@ -433,6 +496,13 @@
         "homeDepot": 5.5,
         "ebay": 0.3
       },
+      "retailerCounts": {
+        "amazon": 26,
+        "walmart": 16,
+        "target": 17,
+        "homeDepot": 17,
+        "ebay": 1
+      },
       "amazonOnly": 3.2,
       "amazonOnlyCount": 10,
       "soleAlsoDirect": 4,
@@ -470,6 +540,13 @@
         "target": 5.5,
         "homeDepot": 3.4,
         "ebay": 1
+      },
+      "retailerCounts": {
+        "amazon": 48,
+        "walmart": 12,
+        "target": 16,
+        "homeDepot": 10,
+        "ebay": 3
       },
       "amazonOnly": 7.6,
       "amazonOnlyCount": 22,
@@ -509,6 +586,13 @@
         "homeDepot": 5.7,
         "ebay": 0.7
       },
+      "retailerCounts": {
+        "amazon": 33,
+        "walmart": 24,
+        "target": 11,
+        "homeDepot": 17,
+        "ebay": 2
+      },
       "amazonOnly": 2.7,
       "amazonOnlyCount": 8,
       "soleAlsoDirect": 3,
@@ -545,6 +629,13 @@
         "walmart": 6.9,
         "target": 4.6,
         "homeDepot": 6.9,
+        "ebay": 0
+      },
+      "retailerCounts": {
+        "amazon": 45,
+        "walmart": 21,
+        "target": 14,
+        "homeDepot": 21,
         "ebay": 0
       },
       "amazonOnly": 5.2,
@@ -585,6 +676,13 @@
         "homeDepot": 6.4,
         "ebay": 2.1
       },
+      "retailerCounts": {
+        "amazon": 81,
+        "walmart": 23,
+        "target": 25,
+        "homeDepot": 21,
+        "ebay": 7
+      },
       "amazonOnly": 10,
       "amazonOnlyCount": 33,
       "soleAlsoDirect": 23,
@@ -622,6 +720,13 @@
         "target": 8.6,
         "homeDepot": 5,
         "ebay": 0.4
+      },
+      "retailerCounts": {
+        "amazon": 67,
+        "walmart": 24,
+        "target": 24,
+        "homeDepot": 14,
+        "ebay": 1
       },
       "amazonOnly": 9.6,
       "amazonOnlyCount": 27,
@@ -661,6 +766,13 @@
         "homeDepot": 8.1,
         "ebay": 1.9
       },
+      "retailerCounts": {
+        "amazon": 56,
+        "walmart": 18,
+        "target": 15,
+        "homeDepot": 21,
+        "ebay": 5
+      },
       "amazonOnly": 7.4,
       "amazonOnlyCount": 19,
       "soleAlsoDirect": 9,
@@ -698,6 +810,13 @@
         "target": 5.8,
         "homeDepot": 3.7,
         "ebay": 4.6
+      },
+      "retailerCounts": {
+        "amazon": 48,
+        "walmart": 16,
+        "target": 14,
+        "homeDepot": 9,
+        "ebay": 11
       },
       "amazonOnly": 8.3,
       "amazonOnlyCount": 20,
@@ -737,6 +856,13 @@
         "homeDepot": 5.1,
         "ebay": 3.5
       },
+      "retailerCounts": {
+        "amazon": 74,
+        "walmart": 25,
+        "target": 18,
+        "homeDepot": 13,
+        "ebay": 9
+      },
       "amazonOnly": 12.8,
       "amazonOnlyCount": 33,
       "soleAlsoDirect": 14,
@@ -774,6 +900,13 @@
         "target": 5.5,
         "homeDepot": 9.6,
         "ebay": 5
+      },
+      "retailerCounts": {
+        "amazon": 75,
+        "walmart": 28,
+        "target": 12,
+        "homeDepot": 21,
+        "ebay": 11
       },
       "amazonOnly": 13.7,
       "amazonOnlyCount": 30,
@@ -813,6 +946,13 @@
         "homeDepot": 5.8,
         "ebay": 2.7
       },
+      "retailerCounts": {
+        "amazon": 97,
+        "walmart": 36,
+        "target": 25,
+        "homeDepot": 17,
+        "ebay": 8
+      },
       "amazonOnly": 14,
       "amazonOnlyCount": 41,
       "soleAlsoDirect": 15,
@@ -850,6 +990,13 @@
         "target": 8,
         "homeDepot": 8.6,
         "ebay": 3.1
+      },
+      "retailerCounts": {
+        "amazon": 124,
+        "walmart": 40,
+        "target": 26,
+        "homeDepot": 28,
+        "ebay": 10
       },
       "amazonOnly": 20.4,
       "amazonOnlyCount": 66,
@@ -889,6 +1036,13 @@
         "homeDepot": 4.9,
         "ebay": 3.6
       },
+      "retailerCounts": {
+        "amazon": 129,
+        "walmart": 54,
+        "target": 30,
+        "homeDepot": 15,
+        "ebay": 11
+      },
       "amazonOnly": 20,
       "amazonOnlyCount": 61,
       "soleAlsoDirect": 17,
@@ -926,6 +1080,13 @@
         "target": 5.7,
         "homeDepot": 6.4,
         "ebay": 2.1
+      },
+      "retailerCounts": {
+        "amazon": 215,
+        "walmart": 66,
+        "target": 24,
+        "homeDepot": 27,
+        "ebay": 9
       },
       "amazonOnly": 31.9,
       "amazonOnlyCount": 134,
@@ -1173,6 +1334,7 @@
   },
   "biggest": [
     {
+      "id": 11009,
       "title": "Walmart Recalls Over 4.4 Million Expert Grill Brushes Due to Ingestion Hazard",
       "firm": "Walmart",
       "product": "Metal Wire Bristle Grill Brushes",
@@ -1188,6 +1350,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11051,
       "title": "Little Giant Recalls Ladders with Rapid Locks Due to Risk of Serious Injury from Fall Hazard",
       "firm": "Little Giant",
       "product": "Little Giant ladders with Rapid Locks",
@@ -1203,6 +1366,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 10953,
       "title": "Conair Expands Recall of Cuisinart Grill Brushes Due to Ingestion Hazard; Over 3.6 Million Brushes Now Recalled",
       "firm": "Conair",
       "product": "Metal Wire Bristle Grill Brushes",
@@ -1218,6 +1382,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 10897,
       "title": "Louisville Ladder Recalls Over One Million Attic Stairway Ladders Due to Risk of Serious Injury or Death from Fall Hazard",
       "firm": "Louisville Ladder",
       "product": "Louisville, Featherlite, Lite & Century Attic Stairway Ladders with gas struts",
@@ -1233,6 +1398,7 @@
       "remedyOption": "Repair"
     },
     {
+      "id": 10850,
       "title": "Conair Recalls Over One Million Cuisinart Grill Brushes Due to Ingestion Hazard",
       "firm": "Conair",
       "product": "Metal Wire Bristle Grill Brushes",
@@ -1248,6 +1414,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 10567,
       "title": "Thrasio Recalls Angry Orange Enzyme Stain Removers Due to Risk of Exposure to Bacteria",
       "firm": "Thrasio",
       "product": "Angry Orange Enzyme Stain Removers",
@@ -1263,6 +1430,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11116,
       "title": "Black & Decker Recalls Over One Million of Certain DEWALT 10” Circular Saw Blades Due to Risk of Serious Injury from Puncture and Laceration Hazards",
       "firm": "Black & Decker",
       "product": "DEWALT DWA11060 and DWA11080 10” Circular Saw Blades",
@@ -1278,6 +1446,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 10752,
       "title": "Bayer Recalls 6 mL Size Afrin Original Nasal Spray Bottles Due to Risk of Serious Injury or Illness from Child Poisoning; Violates Mandatory Standard for Child-Resistant Packaging",
       "firm": "Bayer",
       "product": "Travel Size Afrin® Original Nasal Spray 6 mL Bottles",
@@ -1293,6 +1462,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 10687,
       "title": "E Mishan Recalls Granitestone Diamond Pro Blue Stainless Sauté Pans Due to Impact and Burn Hazards",
       "firm": "E Mishan",
       "product": "Granitestone Diamond Pro Blue Sauté Pans",
@@ -1308,6 +1478,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 10661,
       "title": "Wagner Spray Tech Recalls 900 Series Power Steamers Due to Burn Hazard",
       "firm": "Wagner Spray Tech",
       "product": "Wagner 900 Series Power Steamers",
@@ -1325,6 +1496,7 @@
   ],
   "recent": [
     {
+      "id": 11101,
       "title": "American Play Recalls Vuly Play Children’s Playground Equipment Due to Risk of Serious Injury from Fall Hazard",
       "firm": "American Play",
       "product": "Vuly Play Max 2.1 Swing Sets and Quest 2.1 Monkey Bar Playsets",
@@ -1340,6 +1512,7 @@
       "remedyOption": "Replace"
     },
     {
+      "id": 11110,
       "title": "Arbor Scientific Recalls Digital Timers and Calipers Due to Risk of Serious Injury or Death from Battery Ingestion; Violate Mandatory Standard for Consumer Products with Button Cell Batteries",
       "firm": "Arbor Scientific",
       "product": "Arbor Scientific Digital Stopwatch Timers and Digital Calipers",
@@ -1355,6 +1528,7 @@
       "remedyOption": "Replace"
     },
     {
+      "id": 11103,
       "title": "Bashert Recalls Greaton, Treaton and Nutan Mattresses Due to Risk of Serious Injury or Death from Fire Hazard; Violate Mandatory Standard for Mattress Flammability",
       "firm": "Bashert",
       "product": "Bashert’s Greaton, Treaton and Nutan Mattresses",
@@ -1370,6 +1544,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11112,
       "title": "BAYUE-AC Recalls Roll-up Blinds Due to Risk of Serious Injury or Death from Strangulation and Entanglement Hazards; Violate Federal Regulations for Window Coverings",
       "firm": "BAYUE-AC",
       "product": "Bayue Roll-up Bamboo Blinds",
@@ -1385,6 +1560,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11116,
       "title": "Black & Decker Recalls Over One Million of Certain DEWALT 10” Circular Saw Blades Due to Risk of Serious Injury from Puncture and Laceration Hazards",
       "firm": "Black & Decker",
       "product": "DEWALT DWA11060 and DWA11080 10” Circular Saw Blades",
@@ -1400,6 +1576,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11102,
       "title": "CLAM Outdoors Recalls Rechargeable Hand Warmers Due to Risk of Serious Injury or Death from Fire and Burn Hazards",
       "firm": "CLAM Outdoors",
       "product": "CLAM Rechargeable Hand Warmers",
@@ -1415,6 +1592,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11104,
       "title": "CompoCloset Recalls Dry Flush Toilets and Adapter Kits Due to Risk of Serious Injury or Death from Fire Hazard",
       "firm": "CompoCloset",
       "product": "S1 Dry Flush Sealing Toilets and S1 Adapter Kits",
@@ -1430,6 +1608,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11106,
       "title": "Forney Recalls Pressure Washer Hoses Due to Risk of Serious Injury from Impact and Burn Hazards",
       "firm": "Forney",
       "product": "Forney Pressure Washer Hose, Premium Grade, 3/8 inch x 50 ft hose",
@@ -1445,6 +1624,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11109,
       "title": "Guangdong Global Lihua Technology Group Recalls Anrli Youth All-Terrain Vehicles (ATVs) Due to Risk of Serious Injury or Death from Crash Hazard; Violate Mandatory Standard for ATVs",
       "firm": "Guangdong Global Lihua Technology Group",
       "product": "Anrli Youth All-Terrain Vehicles (ATVs)",
@@ -1460,6 +1640,7 @@
       "remedyOption": "Refund"
     },
     {
+      "id": 11108,
       "title": "iGarden Recalls Swim Jets Due to Entrapment and Drowning Hazards; Violate Virginia Graeme Baker Pool & Spa Safety Act\n",
       "firm": "iGarden",
       "product": "iGarden P-Series Swim Jets",

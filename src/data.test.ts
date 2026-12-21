@@ -26,7 +26,9 @@ import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import data from './data/recalls.json'
-import { now, pace, paceWords, points } from './series'
+import { now, pace, paceWords, peakOf, points } from './series'
+import { absolute } from './search'
+import { cleanUrl } from '../scripts/figures.mjs'
 
 const RAW_PATH = join(process.cwd(), 'data', 'cpsc-recalls.json')
 const hasRaw = existsSync(RAW_PATH)
@@ -62,6 +64,8 @@ describe('the accuracy gate itself', () => {
 })
 
 type RawRecall = {
+  RecallID?: number
+  Title?: string
   RecallDate?: string
   Retailers?: Array<{ Name?: string }>
   ProductUPCs?: unknown[]
@@ -250,7 +254,23 @@ describe('nothing treats the newest calendar year as the present', () => {
     expect(paceWords(44, 46, 46.5)).toContain('levelled off')
     expect(paceWords(20, 25, 31)).toContain('still climbing')
     expect(paceWords(21.6, 19.2, 21.2)).toContain('picked back up')
-    expect(paceWords(21, 20.4, 28)).toContain('started climbing')
+    expect(paceWords(21, 20.4, 28)).toContain('climbing again')
+  })
+
+  it('"highest year" is decided on counts, not on the rounded share', () => {
+    /* 2016: both years printed 8.1%, and the first one was not the higher. */
+    const year = (y: number, walmart: number, recalls: number) =>
+      ({ ...data.series[0], year: y, recalls, retailers: { ...data.series[0].retailers, walmart: 8.1 },
+        retailerCounts: { ...data.series[0].retailerCounts, walmart } })
+    expect(peakOf([year(2009, 8094, 100000), year(2014, 8108, 100000)], 'walmart').year).toBe(2014)
+  })
+
+  it('every rounded share matches the count behind it', () => {
+    for (const s of [...data.series, now]) {
+      for (const [store, count] of Object.entries(s.retailerCounts)) {
+        expect(s.retailers[store as keyof typeof s.retailers], `${s.year} ${store}`).toBe(Math.round((count / s.recalls) * 1000) / 10)
+      }
+    }
   })
 })
 
@@ -574,17 +594,78 @@ describe.skipIf(!hasRaw)('published figures: cross-checked against the raw CPSC 
     expect(Math.abs(trueMin - settledMinRetailerPct)).toBeLessThanOrEqual(0.06)
   })
 
+  /* The rows are checked against the record they came from, by CPSC's id, and
+     through the same link cleaner the build uses. So a mistake in our code turns
+     these red, and a typo at CPSC cannot. */
+  /* A list per id: no id repeats in the feed today, and if CPSC ever repeats one
+     that is their data, not a fault here. */
+  const byId = new Map<number | undefined, RawRecall[]>()
+  for (const r of raw) byId.set(r.RecallID, [...(byId.get(r.RecallID) ?? []), r])
+  const tagOf = (r: RawRecall) =>
+    (r.RemedyOptions ?? []).map((o) => (typeof o === 'string' ? o : o?.Option ?? '')).find((o) => REMEDY_TAGS.has(o)) ?? ''
+  const fit = (r: RawRecall) =>
+    Boolean((r.Images ?? [])[0]?.URL && (r.Products ?? [])[0]?.Name && cleanUrl(r.URL)) &&
+    Boolean((r.Remedies ?? [])[0]?.Name?.trim() || tagOf(r))
+
+  it.each(['recent', 'biggest'] as const)('every "%s" row says what its own record says', (list) => {
+    const rows = data[list]
+    expect(new Set(rows.map((r) => r.id)).size, 'the same recall twice').toBe(rows.length)
+    for (const row of rows) {
+      const said = (r: RawRecall) => ({
+        fit: fit(r),
+        url: cleanUrl(r.URL),
+        product: (r.Products ?? [])[0]?.Name,
+        date: (r.RecallDate ?? '').slice(0, 10),
+        remedyOption: tagOf(r),
+        remedy: ((r.Remedies ?? [])[0]?.Name ?? '').trim(),
+      })
+      const shown = { fit: true, url: row.url, product: row.product, date: row.date, remedyOption: row.remedyOption, remedy: row.remedy }
+      const records = (byId.get(row.id) ?? []).map(said)
+      expect(records.length, `no record ${row.id}`).toBeGreaterThan(0)
+      if (!records.some((r) => JSON.stringify(r) === JSON.stringify(shown))) expect(shown).toEqual(records[0])
+    }
+  })
+
+  /* Which ten, exactly, by CPSC's id. Ties keep the feed's own order. Checking
+     dates alone could not see a list that skipped the newest recall, because 18
+     recalls share the newest date. */
+  const firstTen = (records: RawRecall[]) => {
+    const seen = new Set<number | undefined>()
+    return records.filter((r) => !seen.has(r.RecallID) && seen.add(r.RecallID)).slice(0, 10).map((r) => r.RecallID)
+  }
+  const dayOf = (r: RawRecall) => (r.RecallDate ?? '').slice(0, 10)
+  const unitsOf = (r: RawRecall) => {
+    const all = (r.Products ?? []).flatMap((p) => {
+      const m = String(p.NumberOfUnits ?? '').match(/([\d,]{2,})/)
+      return m ? [Number(m[1].replace(/,/g, ''))] : []
+    })
+    return all.length ? Math.max(...all) : null
+  }
+
   it('"most recent" really is the ten newest records fit to display', () => {
-    /* Fit to display means a photograph, a product name and something to do
-       about it. CPSC posts notices before they are finished, and one of those is
-       not a row yet. */
-    const newest = raw
-      .filter((r) => (r.Images ?? [])[0]?.URL && (r.Products ?? [])[0]?.Name && r.URL)
-      .filter((r) => (r.Remedies ?? [])[0]?.Name?.trim() || (r.RemedyOptions ?? []).some((o) => REMEDY_TAGS.has(typeof o === 'string' ? o : o?.Option ?? '')))
-      .map((r) => (r.RecallDate ?? '').slice(0, 10))
-      .sort()
-      .reverse()
-      .slice(0, 10)
-    expect(data.recent.map((r) => r.date)).toEqual(newest)
+    const want = firstTen(raw.filter(fit).sort((a, b) => dayOf(b).localeCompare(dayOf(a))))
+    expect(data.recent.map((r) => r.id)).toEqual(want)
+  })
+
+  it('"biggest" really is the ten largest of the last 12 months', () => {
+    const window = raw.filter((r) => dayOf(r) >= now.from! && dayOf(r) <= now.to!)
+    expect(window.length).toBe(now.recalls)
+    const want = firstTen(window.filter((r) => fit(r) && unitsOf(r) != null).sort((a, b) => unitsOf(b)! - unitsOf(a)!))
+    expect(data.biggest.map((r) => r.id)).toEqual(want)
+    for (const row of data.biggest) expect((byId.get(row.id) ?? []).map(unitsOf)).toContain(row.units)
+  })
+
+  it('every link in the search index opens the address the build cleaned', () => {
+    const index = JSON.parse(readFileSync(join(process.cwd(), 'public', 'search-index.json'), 'utf8'))
+    const expected = raw
+      .filter((r) => /^\d{4}/.test(r.RecallDate ?? ''))
+      .sort((a, b) => (b.RecallDate ?? '').localeCompare(a.RecallDate ?? ''))
+    expect(index.rows.length).toBe(expected.length)
+    const wrong = index.rows.flatMap((row: { u: string; y: string }, k: number) => {
+      const want = cleanUrl(expected[k].URL)
+      const got = row.u ? absolute(index.prefix, row.u) : ''
+      return got === want && row.y === (expected[k].RecallDate ?? '').slice(0, 10) ? [] : [{ k, got, want }]
+    })
+    expect(wrong.slice(0, 3)).toEqual([])
   })
 })

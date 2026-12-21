@@ -2,7 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useSt
 import data from './data/recalls.json'
 import { RecallRow, type RowView } from './RecallRow'
 import {
-  prepare, search, segments, titleFromUrl,
+  absolute, prepare, search, segments, titleFromUrl,
   type Hit, type Index, type Prepared, type Strength,
 } from './search'
 
@@ -34,8 +34,6 @@ const IMAGES_URL = '/search-images.json'
  * address with two in it. The photographs had this fixed and the links did not,
  * so both go through here.
  */
-const absolute = (prefix: string, path: string) =>
-  /^https?:\/\//i.test(path) ? path : prefix + path
 
 type Load = 'idle' | 'loading' | 'ready' | 'error'
 

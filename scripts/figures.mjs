@@ -244,7 +244,7 @@ const retailerText = (r) =>
 
 const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10)
 /**
- * A notice's address, whatever state CPSC sent it in.
+ * A notice's address, whatever state CPSC sent it in, or '' when there is none.
  *
  * Most are https://www.cpsc.gov/. 129 dated 2026 have no www, two have a typo in
  * the scheme, and one is the same address pasted twice in a row. The search index
@@ -252,18 +252,28 @@ const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10)
  * start added again, and "Read the notice" went to a 404.
  *
  * Typos in an address are typed at the front, so this keeps what follows the last
- * "cpsc.gov/" and puts a good front on it. Anything with no usable address at all
- * goes to CPSC's recall page, which beats a dead link, and beats stopping the
- * weekly update for everyone over one mistyped notice.
+ * place a cpsc.gov host starts, before any ? or #, and puts a good front on it.
+ * Anything else has to be a real address on a site CPSC runs. What is left gets
+ * no link at all: a dead link, or one labelled "Read the notice" that opens
+ * something else, is worse than none. Nothing here can stop the weekly update.
  */
+const NOTICE_HOSTS = new Set(['www.cpsc.gov', 'onsafety.cpsc.gov', 'www.saferproducts.gov', 'saferproducts.gov'])
+const CPSC_HOST = /(?:^|[/:])(?:w+\.)?cpsc\.gov\.?(?::\d+)?\//gi
 export const cleanUrl = (raw) => {
-  const url = (raw ?? '').trim()
-  if (!url) return ''
-  const site = [...url.matchAll(/((?:[a-z0-9-]+\.)*)cpsc\.gov\//gi)].at(-1)
-  if (site && /^(?:w+\.)?$/i.test(site[1])) {
-    return `https://www.cpsc.gov/${url.slice(site.index + site[0].length)}`
+  /* Seven real notices have spaces in the address and open fine, so spaces stay.
+     A second address after a space is cut off. */
+  const text = (raw ?? '').trim().replace(/\s+https?:.*$/i, '')
+  if (!text) return ''
+  const head = text.split(/[?#]/)[0]
+  const site = [...head.matchAll(CPSC_HOST)].at(-1)
+  const url = site ? `https://www.cpsc.gov/${text.slice(site.index + site[0].length)}` : text
+  try {
+    const u = new URL(url)
+    const fine = /^https?:$/.test(u.protocol) && !u.username && !u.password && NOTICE_HOSTS.has(u.hostname)
+    return fine ? url : ''
+  } catch {
+    return ''
   }
-  return /^https?:\/\/[^\s/]+\.[a-z]{2,}(?:\/|$)/i.test(url) ? url : 'https://www.cpsc.gov/Recalls'
 }
 
 /** The same day `months` earlier, held to the end of a shorter month. */
@@ -300,17 +310,15 @@ export function build(all) {
     const blobs = recalls.map(retailerText)
     const n = blobs.length
 
-    const retailers = Object.fromEntries(
+    const retailerCounts = Object.fromEntries(
       // Both paths strip hyphens first, so the Walmart line catches the older
       // "Wal-Mart" spelling. See TRACKED for why Amazon alone stays loose.
       TRACKED.map((t) => [
         t.key,
-        pct(
-          blobs.filter((b) => (t.loose ? b.replace(HYPHENS, '').includes(t.match) : namesRetailer(b, t.match))).length,
-          n,
-        ),
+        blobs.filter((b) => (t.loose ? b.replace(HYPHENS, '').includes(t.match) : namesRetailer(b, t.match))).length,
       ]),
     )
+    const retailers = Object.fromEntries(Object.entries(retailerCounts).map(([k, c]) => [k, pct(c, n)]))
 
     // Amazon named, and no other major retailer named alongside it.
     const amazonOnly = blobs.filter(
@@ -437,6 +445,9 @@ export function build(all) {
       recalls: n,
       retailerFieldPopulated: pct(blobs.filter((b) => b.length > 0).length, n),
       retailers,
+      /* The counts behind those, so "highest" is decided before rounding. In
+         2016 two years both showed 8.1% and the first one was not the higher. */
+      retailerCounts,
       amazonOnly: pct(amazonOnly, n),
       amazonOnlyCount: amazonOnly,
       soleAlsoDirect,
@@ -710,11 +721,14 @@ export function build(all) {
     const products = r.Products ?? []
     const image = (r.Images ?? [])[0]
     const remedy = remedyOf(r)
-    if (!image?.URL || !products[0]?.Name || !r.URL) return null
+    const url = cleanUrl(r.URL)
+    if (!image?.URL || !products[0]?.Name || !url) return null
     if (!remedy.remedy && !remedy.remedyOption) return null
     const units = products.map((p) => parseUnits(p.NumberOfUnits)).filter((n) => n != null)
     const max = units.length ? Math.max(...units) : null
     return {
+      /* CPSC's own id. Four pairs of different recalls share one address. */
+      id: r.RecallID,
       title: r.Title ?? '',
       /* Who recalled it, from the front of CPSC's own headline: "Conair Expands
          Recall of Cuisinart Grill Brushes". Three of the five biggest rows read
@@ -731,18 +745,25 @@ export function build(all) {
       // Browsers cope, most other clients do not, so encode it here.
       image: image.URL.replace(/ /g, '%20'),
       imageCaption: image.Caption ?? '',
-      url: cleanUrl(r.URL),
+      url,
       retailerText: (r.Retailers ?? [])[0]?.Name ?? '',
       hazard: (r.Hazards ?? [])[0]?.Name ?? '',
       ...remedy,
     }
   }
 
-  const biggest = nowRecalls
-    .map(toRow)
-    .filter((r) => r?.units != null)
-    .sort((a, b) => b.units - a.units)
-    .slice(0, 10)
+  /* Ten, and never the same recall twice, even if the feed lists one twice. */
+  const firstTen = (rows) => {
+    const seen = new Set()
+    return rows.filter((r) => !seen.has(r.id) && seen.add(r.id)).slice(0, 10)
+  }
+
+  const biggest = firstTen(
+    nowRecalls
+      .map(toRow)
+      .filter((r) => r?.units != null)
+      .sort((a, b) => b.units - a.units),
+  )
 
   /**
    * The ten most recent recalls, full stop.
@@ -764,11 +785,12 @@ export function build(all) {
    * selection this is fixing. RecallRow already guards on `units != null`.
    * What a row does need is in `toRow`, above.
    */
-  const recent = scope
-    .map(toRow)
-    .filter(Boolean)
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 10)
+  const recent = firstTen(
+    scope
+      .map(toRow)
+      .filter(Boolean)
+      .sort((a, b) => b.date.localeCompare(a.date)),
+  )
 
   /* No build timestamp in the payload, deliberately. It made every run differ
      from the last, so the weekly job committed every week whether or not a

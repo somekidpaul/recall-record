@@ -145,6 +145,10 @@ describe('search: the same product spelled another way', () => {
     ['Top Mount Refrigerators', 'fridge'], ['Plush Toy', 'toys'],
     ['Electric Scooters', 'e-scooter'], ['Smoke and Carbon Monoxide Detectors', 'co detector'],
     ['Smoke and CO Detectors', 'co detectors'], ['Evening Dresses', 'dress'],
+    ['Brompton Electric Folding Bicycles', 'e-bike'], ['RadWagon 4 Electric Cargo Bikes', 'e-bikes'],
+    ['Electric Kick Scooters', 'e-scooter'], ['Portable Air Conditioner Units', 'ac unit'],
+    ['Window Air Conditioning Units', 'ac'], ['Remote Controlled Toy Race Cars', 'rc cars'],
+    ['Portable Gas Can', 'gas cans'], ['Boys Shorts', 'short'],
   ])('%s is found by "%s"', (name, query) => expect(found(name, query)).toBe(true))
 
   it.each([
@@ -152,12 +156,25 @@ describe('search: the same product spelled another way', () => {
     ['Lenovo Laptop', 'lens'], ['Glass Table', 'glasses'],
     ['Laziza 6-Drawer Dressers', 'dresses'], ['Portable Speakers', 'tables'],
     ['Pressure Washers', 'presses'], ['Child Restraints', 'trains'], ['Corner Cabinet', 'co detector'],
+    ['Electric Fence Charger for a Bike Shed', 'e-bike'],
   ])('%s is not found by "%s"', (name, query) => expect(found(name, query)).toBe(false))
+
+  /* The plural or singular counts in the product name and the notice title. In
+     the hazard it is often another word. */
+  it.each([
+    ['Treadmills', 'An electrical short can occur in the motor.', 'shorts'],
+    ['Fuel Containers', 'Gas can leak from the spout.', 'gas cans'],
+  ])('%s is not found by "%s" from the hazard alone', (name, h, query) =>
+    expect(search(prepare(index([row(name, { h, u: '2026/Acme-Recalls-Things' })])), query, 40).total).toBe(0))
+
+  it('the hazard still counts when it has the word as typed', () =>
+    expect(search(prepare(index([row('Treadmills', { h: 'The motor can short.' })])), 'short', 40).total).toBe(1))
 
   it('marks the words it matched on, not only the ones typed', () => {
     const marked = (t: string, q: string) => segments(t, q).filter((s) => s.hit).map((s) => s.s)
     expect(marked('EBL Power Bank', 'powerbank')).toEqual(['Power Bank'])
     expect(marked('Folding Stroller', 'strollers')).toEqual(['Stroller'])
+    expect(marked('Brompton Electric Folding Bicycles', 'e-bike')).toEqual(['Electric Folding Bicycle'])
   })
 
   it('a link with hundreds of words does not become hundreds of scans', () => {

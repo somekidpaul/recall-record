@@ -93,6 +93,8 @@ export type Prepared = {
   row: Row
   name: string
   rest: string
+  /** The notice title alone, which is the front of `rest`. */
+  title: string
   /** Both again with the spaces out, for "powerbank" against "power bank". */
   nameSquashed: string
   restSquashed: string
@@ -105,9 +107,10 @@ export type Prepared = {
 export function prepare(index: Index): Prepared[] {
   return index.rows.map((row, i) => {
     const name = ` ${norm(row.n)} `
+    const title = ` ${norm(titleFromUrl(row.u))} `
     const rest = ` ${norm(`${titleFromUrl(row.u)} ${row.h}`)} `
     return {
-      row, i, name, rest,
+      row, i, name, rest, title,
       nameSquashed: name.replaceAll(' ', ''),
       restSquashed: rest.replaceAll(' ', ''),
       upc: row.c ?? '',
@@ -131,15 +134,22 @@ export function prepare(index: Index): Prepared[] {
  * Needles are matched against text padded with spaces, so a leading space means
  * "at the start of a word".
  */
+/** Literal text, or a pattern where a word or two can sit in between. */
+type Needle = string | RegExp
+
 type Word = {
-  /** As typed, and the other ways it might be written. */
-  needles: string[]
+  /** As typed, and what CPSC calls the same thing. */
+  needles: Needle[]
+  /** The plural or singular. Looked for in product names and notice titles only:
+      in the hazard, "gas cans" found every notice where gas can leak, and
+      "shorts" every electrical short. */
+  forms: string[]
   /** The same word with its spaces out, the cheap test for whether to look for
       it with one space put back somewhere. */
   joined: string[]
   splits: string[]
 }
-export type Query = { words: Word[]; pairs: Array<{ at: number; needles: string[] }> }
+export type Query = { words: Word[]; pairs: Array<{ at: number; needles: Needle[] }> }
 
 /** The other ways one word might be written: "batteries" and "battery". */
 function otherForms(word: string): string[] {
@@ -156,19 +166,22 @@ function otherForms(word: string): string[] {
  * somebody would call the same object, checked against the notices. It is not a
  * thesaurus, because a loose match here is a wrong answer about safety.
  */
-const SAME_THING: Record<string, string[]> = {
-  ebike: ['electric bike', 'electric bicycle', 'electric cargo bike', 'electric mountain bike'],
-  escooter: ['electric scooter', 'kickscooter'],
-  hoverboard: ['self balancing scooter'],
-  fridge: ['refrigerator'],
-  co: ['carbon monoxide'],
-  atv: ['all terrain vehicle'],
-  tv: ['television'],
+const SAME_THING: Record<string, Needle[]> = {
+  /* Up to two words between, for "Electric Folding Bicycles" and "Electric Kick
+     Scooters". */
+  ebike: [/ electric(?: [a-z0-9]+){0,2} bi(?:ke|cycle)/],
+  escooter: [/ electric(?: [a-z0-9]+){0,2} scooter/, ' kickscooter'],
+  hoverboard: [' self balancing scooter'],
+  fridge: [' refrigerator'],
+  co: [' carbon monoxide'],
+  ac: [' air condition'],
+  rc: [' remote control'],
+  atv: [' all terrain vehicle'],
+  tv: [' television'],
 }
 
-/* Ends like a plural, and without the s it is another word. "Gas cans" would find
-   every notice where gas can leak. */
-const NOT_PLURAL = new Set(['glasses', 'lens', 'cans'])
+/* Ends like a plural and is its own word. */
+const NOT_PLURAL = new Set(['glasses', 'lens'])
 
 /** "powerbank" as "power bank". The second half keeps three letters or more. */
 function splits(word: string): string[] {
@@ -186,13 +199,10 @@ export function compile(rawQuery: string): Query {
     const forms = [word, ...otherForms(word)]
     const split = forms.filter((f) => f.length > 4)
     return {
-      needles: [
-        asTyped,
-        /* The other form has to be a whole word. Found anywhere, "tables" matched
-           portable and "dresses" matched dresser. */
-        ...forms.slice(1).map((f) => ` ${f} `),
-        ...forms.flatMap((f) => SAME_THING[f] ?? []).map((f) => ` ${f}`),
-      ],
+      needles: [asTyped, ...forms.flatMap((f) => SAME_THING[f] ?? [])],
+      /* The other form has to be a whole word. Found anywhere, "tables" matched
+         portable and "dresses" matched dresser. */
+      forms: forms.slice(1).map((f) => ` ${f} `),
       joined: split,
       splits: split.flatMap(splits).map((f) => ` ${f}`),
     }
@@ -201,20 +211,27 @@ export function compile(rawQuery: string): Query {
     const joined = typed[at] + word
     if (joined.length < 4) return []
     const forms = [joined, ...otherForms(joined)]
-    return [{ at, needles: [...forms, ...forms.flatMap((f) => SAME_THING[f] ?? [])].map((f) => ` ${f}`) }]
+    return [{ at, needles: [...forms.map((f) => ` ${f}`), ...forms.flatMap((f) => SAME_THING[f] ?? [])] }]
   })
   return { words, pairs }
 }
 
-const any = (needles: string[], text: string) => needles.some((n) => text.includes(n))
+const any = (needles: Needle[], text: string) =>
+  needles.some((n) => (typeof n === 'string' ? text.includes(n) : n.test(text)))
 
-/** Whether one word of the query is in this text. `squashed` is it without spaces. */
-function has(q: Query, i: number, text: string, squashed: string): boolean {
+/** Whether one word of the query is in this text. `squashed` is it without spaces.
+    `named` is the text that names the product, where a plural also counts. */
+function has(q: Query, i: number, text: string, squashed: string, named: string): boolean {
   const word = q.words[i]
   if (any(word.needles, text)) return true
+  if (any(word.forms, named)) return true
   if (any(word.joined, squashed) && any(word.splits, text)) return true
   return q.pairs.some(({ at, needles }) => (at === i || at + 1 === i) && any(needles, text))
 }
+
+/** A link from the index, which stores CPSC's own addresses without their shared start. */
+export const absolute = (prefix: string, path: string) =>
+  /^https?:\/\//i.test(path) ? path : prefix + path
 
 /** A digit run long enough to be a real barcode rather than a model number. */
 const looksLikeUPC = (q: string) => /^\d{8,14}$/.test(q.replace(/[\s-]/g, ''))
@@ -250,9 +267,9 @@ export function search(prepared: Prepared[], rawQuery: string, limit = 40): Resu
     /* Stops at the first word the notice does not have, which for most notices is
        the first word. */
     for (let i = 0; i < compiled.words.length; i++) {
-      if (has(compiled, i, p.name, p.nameSquashed)) continue
+      if (has(compiled, i, p.name, p.nameSquashed, p.name)) continue
       inName = false
-      if (has(compiled, i, p.rest, p.restSquashed)) continue
+      if (has(compiled, i, p.rest, p.restSquashed, p.title)) continue
       matched = false
       break
     }
@@ -277,7 +294,7 @@ export function search(prepared: Prepared[], rawQuery: string, limit = 40): Resu
     const long = query.split(' ').slice(0, compiled.words.length).map((w) => w.length > 2)
     for (const p of prepared) {
       const some = long.some((ok, i) =>
-        ok && (has(compiled, i, p.name, p.nameSquashed) || has(compiled, i, p.rest, p.restSquashed)))
+        ok && (has(compiled, i, p.name, p.nameSquashed, p.name) || has(compiled, i, p.rest, p.restSquashed, p.title)))
       if (some) related.push({ row: p.row, strength: 'possible', i: p.i })
       if (related.length === 12) break
     }
@@ -303,12 +320,13 @@ function tally(hits: Hit[]): Record<Strength, number> {
  */
 export function segments(text: string, query: string): Array<{ s: string; hit: boolean }> {
   const { words, pairs } = compile(query)
-  const needles = [...pairs.flatMap((p) => p.needles), ...words.flatMap((w) => [...w.needles, ...w.splits])]
+  const needles = [...pairs.flatMap((p) => p.needles), ...words.flatMap((w) => [...w.needles, ...w.forms, ...w.splits])]
   if (!needles.length) return [{ s: text, hit: false }]
-  const patterns = [...new Set(needles)]
+  const patterns = [...new Set(needles.map((n) => (typeof n === 'string' ? n : n.source)))]
     .sort((a, b) => b.length - a.length)
     /* norm() leaves only letters, digits and spaces, so there is nothing here to
-       escape. A space stands for whatever punctuation the original text had. */
+       escape, and the patterns above are written the same way. A space stands for
+       whatever punctuation the original text had. */
     .map((n) =>
       (n.startsWith(' ') ? '(?<![a-z0-9])' : '') +
       n.trim().replace(/ /g, '[^a-z0-9]+') +

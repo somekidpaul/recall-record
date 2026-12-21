@@ -5,13 +5,11 @@ import BiggestRecalls from './BiggestRecalls'
 import OriginSplit from './OriginSplit'
 import { DataDownloads, ProvenanceNote } from './SiteFooter'
 import data from './data/recalls.json'
-import { first, now, pace, paceWords } from './series'
+import { first, now, pace, paceWords, peakOf } from './series'
 
 /* Walmart is the only other store that has moved much, so it gets its own
    sentence. The peak is found rather than named. */
-const walmartPeak = data.series.reduce((a, b) =>
-  b.retailers.walmart! > a.retailers.walmart! ? b : a,
-)
+const walmartPeak = peakOf(data.series, 'walmart')
 
 /* The heading is a claim, so it needs Amazon to be at twice the next store. */
 const pulledAway =
